@@ -1,0 +1,3601 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AlbumJAM MP3 Web Player</title>
+  <link id="faviconLink" rel="icon" type="image/svg+xml" href="">
+  <link id="appleIconLink" rel="apple-touch-icon" href="">
+  <style>
+    :root {
+      --accent: #00b8ff;
+      --accent-2: #38d0ff;
+      --accent-ink: #041018;
+      --accent-soft: rgba(0, 184, 255, 0.14);
+      --accent-ring: rgba(0, 184, 255, 0.36);
+      --glow: rgba(0, 184, 255, 0.24);
+
+      --bg: #03080e;
+      --bg-grad-1: radial-gradient(820px 420px at 50% 22%, var(--glow), transparent 68%);
+      --bg-grad-2: radial-gradient(600px 320px at 15% 8%, rgba(255, 255, 255, 0.025), transparent 60%);
+      --surface: rgba(8, 17, 26, 0.94);
+      --surface-2: rgba(14, 27, 39, 0.95);
+      --surface-hover: rgba(21, 38, 54, 0.98);
+      --line: rgba(148, 184, 212, 0.15);
+      --ink: #f1f6fa;
+      --muted: #93a8bb;
+      --dim: #657c91;
+      --track-bg: rgba(255, 255, 255, 0.12);
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --warn-line: rgba(245, 158, 11, 0.36);
+      --warn-ink: #fde68a;
+      --shadow: 0 24px 64px rgba(0, 0, 0, 0.58);
+    }
+
+    body[data-theme="light"] {
+      --bg: #edf4fa;
+      --bg-grad-1: radial-gradient(820px 420px at 50% 22%, var(--glow), transparent 70%);
+      --bg-grad-2: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(230, 241, 249, 0.94));
+      --surface: rgba(255, 255, 255, 0.94);
+      --surface-2: rgba(240, 246, 251, 0.96);
+      --surface-hover: rgba(225, 237, 247, 0.98);
+      --line: rgba(15, 23, 42, 0.11);
+      --ink: #0f172a;
+      --muted: #475569;
+      --dim: #64748b;
+      --track-bg: rgba(15, 23, 42, 0.12);
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --warn-line: rgba(217, 119, 6, 0.34);
+      --warn-ink: #78350f;
+      --shadow: 0 20px 50px rgba(15, 23, 42, 0.1);
+    }
+
+    body[data-palette="emerald"] {
+      --accent: #10b981;
+      --accent-2: #34d399;
+      --accent-ink: #04150f;
+      --accent-soft: rgba(16, 185, 129, 0.15);
+      --accent-ring: rgba(16, 185, 129, 0.38);
+      --glow: rgba(16, 185, 129, 0.22);
+    }
+
+    body[data-palette="ocean"] {
+      --accent: #00b8ff;
+      --accent-2: #38d0ff;
+      --accent-ink: #041018;
+      --accent-soft: rgba(0, 184, 255, 0.15);
+      --accent-ring: rgba(0, 184, 255, 0.4);
+      --glow: rgba(0, 184, 255, 0.24);
+    }
+
+    body[data-palette="sunset"] {
+      --accent: #f97316;
+      --accent-2: #fb923c;
+      --accent-ink: #1a0b02;
+      --accent-soft: rgba(249, 115, 22, 0.15);
+      --accent-ring: rgba(249, 115, 22, 0.38);
+      --glow: rgba(249, 115, 22, 0.22);
+    }
+
+    body[data-palette="lavender"] {
+      --accent: #8b5cf6;
+      --accent-2: #a78bfa;
+      --accent-ink: #ffffff;
+      --accent-soft: rgba(139, 92, 246, 0.15);
+      --accent-ring: rgba(139, 92, 246, 0.38);
+      --glow: rgba(139, 92, 246, 0.22);
+    }
+
+    body[data-palette="noir-gold"] {
+      --accent: #eab308;
+      --accent-2: #facc15;
+      --accent-ink: #111827;
+      --accent-soft: rgba(234, 179, 8, 0.16);
+      --accent-ring: rgba(234, 179, 8, 0.4);
+      --glow: rgba(234, 179, 8, 0.2);
+    }
+
+    body[data-palette="rose"] {
+      --accent: #f43f5e;
+      --accent-2: #fb7185;
+      --accent-ink: #ffffff;
+      --accent-soft: rgba(244, 63, 94, 0.15);
+      --accent-ring: rgba(244, 63, 94, 0.38);
+      --glow: rgba(244, 63, 94, 0.22);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; overflow-x: hidden; }
+
+    body {
+      background: var(--bg-grad-1), var(--bg-grad-2), var(--bg);
+      color: var(--ink);
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      padding: 4.5rem 1rem 7.5rem;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .landscape-stage {
+      width: 100%;
+    }
+
+    svg.ico {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.85;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: none;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .toolbar {
+      position: fixed;
+      top: 0.7rem;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 2rem);
+      max-width: 820px;
+      z-index: 30;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.45rem 0.65rem;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--accent-ring);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .pill-btn, .dropdown-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 0.5rem 0.85rem;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .pill-btn:hover:not(:disabled), .dropdown-trigger:hover {
+      background: var(--surface-hover);
+      border-color: var(--accent-ring);
+    }
+
+    .pill-btn:disabled {
+      opacity: 0.44;
+      cursor: not-allowed;
+    }
+
+    .pill-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-2);
+    }
+
+    body[data-theme="light"] .pill-btn.active {
+      color: var(--accent);
+    }
+
+    .swatch-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    .lang-ico {
+      color: var(--accent-2);
+      width: 16px;
+      height: 16px;
+    }
+
+    body[data-theme="light"] .lang-ico {
+      color: var(--accent);
+    }
+
+    .dropdown {
+      position: relative;
+    }
+
+    .dropdown-menu {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 0.45rem);
+      min-width: 185px;
+      padding: 0.35rem;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      z-index: 40;
+    }
+
+    .lang-dropdown .dropdown-menu {
+      left: 0;
+      right: auto;
+      min-width: 220px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .dropdown.open .dropdown-menu {
+      display: block;
+    }
+
+    .dropdown-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      padding: 0.52rem 0.7rem;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.86rem;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .dropdown-item:hover {
+      background: var(--surface-hover);
+    }
+
+    .dropdown-item.selected {
+      background: var(--accent-soft);
+      font-weight: 700;
+    }
+
+    .native-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .item-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .item-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex: none;
+    }
+
+    .check {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .brand-hero {
+      max-width: 680px;
+      margin: 0 auto 1.45rem;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 0.72rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      object-fit: cover;
+      flex: none;
+      border: 1px solid var(--line);
+      background: #08111a;
+      box-shadow: 0 6px 20px var(--glow);
+    }
+
+    .brand-hero h1 {
+      margin: 0;
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .brand-hero h1 span {
+      color: var(--accent);
+    }
+
+    .brand-subtitle {
+      margin: 0 0 0 3.35rem;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .player-card {
+      position: relative;
+      max-width: 680px;
+      margin: 0 auto 1.15rem;
+      background: var(--surface);
+      border: 1px solid var(--accent-ring);
+      border-radius: 22px;
+      padding: 1.35rem 1.45rem 1.35rem;
+      box-shadow: 0 0 52px -8px var(--glow), var(--shadow);
+    }
+
+    .card-top-actions {
+      position: absolute;
+      top: 0.9rem;
+      right: 1rem;
+      display: flex;
+      gap: 0.25rem;
+    }
+
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-hover);
+      color: var(--ink);
+      border-color: var(--line);
+    }
+
+    .icon-btn svg.ico {
+      width: 15px;
+      height: 15px;
+    }
+
+    .now-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding-right: 7.5rem;
+      margin-bottom: 1.05rem;
+    }
+
+    .cover-box {
+      width: 62px;
+      height: 62px;
+      border-radius: 14px;
+      flex: none;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(145deg, var(--accent), #0b1622);
+      border: 1px solid var(--accent-ring);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0.45rem;
+      box-shadow: 0 8px 20px var(--glow);
+    }
+
+    .cover-box img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.88;
+    }
+
+    .eq {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 18px;
+      filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.8));
+    }
+
+    .eq i {
+      display: block;
+      width: 3.5px;
+      height: 16px;
+      border-radius: 999px;
+      background: #ffffff;
+      transform-origin: bottom;
+      transition: transform 0.18s ease;
+      will-change: transform;
+    }
+
+    .eq i:nth-child(1) { transform: scaleY(0.5); }
+    .eq i:nth-child(2) { transform: scaleY(1); }
+    .eq i:nth-child(3) { transform: scaleY(0.68); }
+    .eq i:nth-child(4) { transform: scaleY(0.44); }
+
+    .eq.playing i:nth-child(1) { animation: eq-bounce-a 0.62s ease-in-out infinite alternate; }
+    .eq.playing i:nth-child(2) { animation: eq-bounce-b 0.48s ease-in-out -0.18s infinite alternate; }
+    .eq.playing i:nth-child(3) { animation: eq-bounce-c 0.56s ease-in-out -0.32s infinite alternate; }
+    .eq.playing i:nth-child(4) { animation: eq-bounce-d 0.68s ease-in-out -0.11s infinite alternate; }
+
+    @keyframes eq-bounce-a {
+      0% { transform: scaleY(0.28); }
+      55% { transform: scaleY(0.86); }
+      100% { transform: scaleY(0.45); }
+    }
+
+    @keyframes eq-bounce-b {
+      0% { transform: scaleY(0.42); }
+      50% { transform: scaleY(1); }
+      100% { transform: scaleY(0.58); }
+    }
+
+    @keyframes eq-bounce-c {
+      0% { transform: scaleY(0.32); }
+      60% { transform: scaleY(0.92); }
+      100% { transform: scaleY(0.4); }
+    }
+
+    @keyframes eq-bounce-d {
+      0% { transform: scaleY(0.25); }
+      50% { transform: scaleY(0.76); }
+      100% { transform: scaleY(0.36); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .eq.playing i {
+        animation: none;
+      }
+    }
+
+    .now-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .now-kicker {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 0.22rem;
+      min-width: 0;
+    }
+
+    .now-kicker .label {
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-weight: 700;
+      flex: none;
+    }
+
+    .now-kicker .album-ref {
+      color: var(--accent-2);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    body[data-theme="light"] .now-kicker .album-ref {
+      color: var(--accent);
+    }
+
+    .now-title-wrap {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+    }
+
+    .now-title-track {
+      display: flex;
+      align-items: center;
+      width: max-content;
+      transform: translate3d(0, 0, 0);
+      will-change: transform;
+    }
+
+    .now-title,
+    .now-title-copy {
+      font-size: 1.06rem;
+      font-weight: 800;
+      line-height: 1.25;
+      white-space: nowrap;
+      flex: none;
+    }
+
+    .now-title {
+      display: inline-block;
+    }
+
+    .now-title-copy {
+      display: none;
+      margin-inline-start: var(--marquee-gap, 48px);
+    }
+
+    .now-title-track.scrolling .now-title-copy {
+      display: inline-block;
+    }
+
+    .scrubber-row {
+      margin-bottom: 0.3rem;
+    }
+
+    input[type="range"].range-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--track-bg);
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .time-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+    }
+
+    .vol-row {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      max-width: 560px;
+      color: var(--muted);
+    }
+
+    .mute-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      padding: 0;
+      flex: none;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .mute-btn:hover {
+      background: var(--surface-hover);
+      color: var(--ink);
+      border-color: var(--line);
+    }
+
+    .mute-btn.muted {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-2);
+    }
+
+    body[data-theme="light"] .mute-btn.muted {
+      color: var(--accent);
+    }
+
+    .vol-label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--muted);
+      min-width: 34px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .transport {
+      display: flex;
+      flex-wrap: nowrap;
+      justify-content: center;
+      align-items: center;
+      gap: 0.55rem;
+      margin: 1.15rem 0 1.25rem;
+    }
+
+    .t-btn {
+      position: relative;
+      height: 46px;
+      min-width: 46px;
+      padding: 0 0.75rem;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+    }
+
+    .t-btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--accent-ring);
+      transform: translateY(-1px);
+    }
+
+    .t-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-2);
+    }
+
+    body[data-theme="light"] .t-btn.active {
+      color: var(--accent);
+    }
+
+    .t-btn.play-main {
+      width: 56px;
+      height: 56px;
+      min-width: 56px;
+      padding: 0;
+      border-radius: 18px;
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      box-shadow: 0 0 28px var(--glow);
+    }
+
+    .t-btn.play-main:hover {
+      background: var(--accent-2);
+      border-color: var(--accent-2);
+    }
+
+    .t-btn.play-main svg.ico {
+      width: 22px;
+      height: 22px;
+      stroke-width: 2.1;
+    }
+
+    .repeat-badge {
+      position: absolute;
+      right: -3px;
+      bottom: -3px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: 0.66rem;
+      font-weight: 800;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    .t-btn[data-repeat="repeat"] .repeat-badge,
+    .t-btn[data-repeat="single"] .repeat-badge {
+      display: inline-flex;
+    }
+
+    .utility-stack {
+      max-width: 680px;
+      margin: 0 auto 1rem;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 0.6rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 0;
+      height: 44px;
+      border-radius: 13px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 0 0.95rem;
+      font: inherit;
+      font-size: 0.9rem;
+    }
+
+    .search-box::placeholder {
+      color: var(--dim);
+    }
+
+    .search-box:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .action-btn {
+      height: 44px;
+      padding: 0 1rem;
+      border-radius: 13px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .action-btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--accent-ring);
+    }
+
+    .action-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 700;
+    }
+
+    .action-btn.primary:hover {
+      background: var(--accent-2);
+      border-color: var(--accent-2);
+    }
+
+    .twin-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+    }
+
+    .banner {
+      display: none;
+      max-width: 680px;
+      margin: 0 auto 1rem;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding: 0.8rem 1rem;
+      border-radius: 14px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-line);
+      color: var(--warn-ink);
+      font-size: 0.86rem;
+    }
+
+    .banner.show {
+      display: flex;
+    }
+
+    .library-panel {
+      max-width: 680px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px dashed var(--accent-ring);
+      border-radius: 20px;
+      padding: 1.15rem 1.25rem 1.3rem;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .panel-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .panel-tools {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .mini-tool-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 0;
+    }
+
+    .mini-tool-btn:hover, .mini-tool-btn.active {
+      border-color: var(--accent);
+      color: var(--accent-2);
+      background: var(--accent-soft);
+    }
+
+    .album-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .album-tabs:empty {
+      display: none;
+    }
+
+    .album-pill {
+      padding: 0.45rem 0.8rem;
+      border-radius: 11px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .album-pill:hover {
+      background: var(--surface-hover);
+      border-color: var(--accent-ring);
+    }
+
+    .album-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .album-banner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.65rem 0.85rem;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      margin-bottom: 0.8rem;
+    }
+
+    .album-banner-name {
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .album-banner-path {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .track-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .track-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 2rem 1fr auto;
+      align-items: center;
+      gap: 0.7rem;
+      padding: 0.62rem 0.8rem;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: var(--surface-2);
+      color: var(--ink);
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .track-row:hover {
+      background: var(--surface-hover);
+      border-color: var(--line);
+    }
+
+    .track-row.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .track-idx {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .track-row.active .track-idx {
+      color: var(--accent-2);
+    }
+
+    .track-title {
+      font-size: 0.89rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .track-sub {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.72rem;
+      color: var(--dim);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 0.1rem;
+    }
+
+    .track-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .empty-msg {
+      padding: 1.15rem;
+      border-radius: 12px;
+      border: 1px dashed var(--line);
+      color: var(--muted);
+      font-size: 0.87rem;
+    }
+
+    .site-footer {
+      max-width: 680px;
+      margin: 1.1rem auto 0;
+      padding: 0.85rem 1.1rem;
+      border-radius: 15px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .footer-links a {
+      color: var(--accent-2);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    body[data-theme="light"] .footer-links a {
+      color: var(--accent);
+    }
+
+    .footer-links a:hover {
+      text-decoration: underline;
+    }
+
+    .mini-dock {
+      position: fixed;
+      right: 1rem;
+      bottom: 0.85rem;
+      max-width: 395px;
+      background: var(--surface);
+      border: 1px solid var(--accent-ring);
+      border-radius: 16px;
+      padding: 0.65rem 0.75rem 0.65rem 0.85rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      z-index: 25;
+    }
+
+    .mini-play {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: 0;
+      background: var(--accent);
+      color: var(--accent-ink);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex: none;
+    }
+
+    .mini-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .mini-kicker {
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .mini-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dock-nav-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.2rem;
+      flex: none;
+    }
+
+    .dock-nav-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      padding: 0;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .dock-nav-btn:hover {
+      background: var(--surface-hover);
+      color: var(--ink);
+      border-color: var(--line);
+    }
+
+    .dock-nav-btn svg.ico {
+      width: 16px;
+      height: 16px;
+      stroke-width: 2;
+    }
+
+    .hidden-input {
+      display: none;
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 6.4rem 0.65rem 5.5rem;
+      }
+      .toolbar {
+        top: 0.45rem;
+        width: calc(100% - 1.3rem);
+        padding: 0.4rem 0.5rem;
+        gap: 0.35rem;
+      }
+      .toolbar-group {
+        gap: 0.35rem;
+      }
+      .pill-btn, .dropdown-trigger {
+        font-size: 0.78rem;
+        padding: 0.38rem 0.6rem;
+        border-radius: 10px;
+      }
+      .dropdown-menu {
+        left: 0;
+        right: auto;
+        min-width: 168px;
+      }
+      .lang-dropdown .dropdown-menu {
+        min-width: 205px;
+      }
+      .brand-hero {
+        margin-bottom: 1.1rem;
+      }
+      .brand-hero h1 {
+        font-size: 1.42rem;
+      }
+      .brand-subtitle {
+        margin-left: 0;
+        font-size: 0.85rem;
+      }
+      .player-card {
+        padding: 1.1rem 1rem;
+      }
+      .now-header {
+        padding-right: 0;
+      }
+      .card-top-actions {
+        position: static;
+        justify-content: flex-end;
+        margin-bottom: 0.45rem;
+      }
+      .transport {
+        gap: 0.3rem;
+        margin: 0.95rem 0 1.05rem;
+      }
+      .t-btn {
+        height: 40px;
+        min-width: 38px;
+        padding: 0 0.42rem;
+        border-radius: 13px;
+      }
+      .t-btn svg.ico {
+        width: 16px;
+        height: 16px;
+      }
+      .t-btn.play-main {
+        width: 48px;
+        height: 48px;
+        min-width: 48px;
+        border-radius: 15px;
+      }
+      .t-btn.play-main svg.ico {
+        width: 19px;
+        height: 19px;
+      }
+      .repeat-badge {
+        min-width: 16px;
+        height: 16px;
+        font-size: 0.6rem;
+        right: -2px;
+        bottom: -2px;
+      }
+      .twin-actions {
+        grid-template-columns: 1fr;
+      }
+      .track-title {
+        white-space: normal;
+        line-height: 1.28;
+      }
+      .track-sub {
+        display: none;
+      }
+      .mini-dock {
+        left: 0.65rem;
+        right: 0.65rem;
+        bottom: 0.55rem;
+        max-width: none;
+        gap: 0.5rem;
+        padding: 0.6rem 0.65rem 0.6rem 0.75rem;
+      }
+      .dock-nav-btn {
+        width: 28px;
+        height: 28px;
+      }
+    }
+
+    @media (orientation: landscape) and (max-height: 540px) {
+      body {
+        padding: 0.85rem 1rem 5.25rem;
+      }
+
+      .container,
+      .brand-hero,
+      .player-card,
+      .utility-stack,
+      .banner,
+      .library-panel,
+      .site-footer {
+        max-width: 960px;
+      }
+    }
+  </style>
+</head>
+<body data-theme="dark" data-palette="ocean" data-lang="en">
+  <div class="landscape-stage" id="landscapeStage">
+    <div class="container">
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <div class="dropdown lang-dropdown" id="langDropdown">
+            <button id="langTrigger" class="dropdown-trigger" type="button" aria-expanded="false" aria-label="Choose language">
+              <svg class="ico lang-ico" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>
+              </svg>
+              <span id="langLabel">English</span>
+              <span aria-hidden="true">▾</span>
+            </button>
+            <div class="dropdown-menu" role="menu" id="langMenu"></div>
+          </div>
+
+          <button id="modeToggleBtn" class="pill-btn" type="button" disabled title="Active on smartphones">
+            Landscape Mode
+          </button>
+        </div>
+
+        <div class="toolbar-group">
+          <div class="dropdown" id="paletteDropdown">
+            <button id="paletteTrigger" class="dropdown-trigger" type="button" aria-expanded="false">
+              <span class="swatch-dot" aria-hidden="true"></span>
+              <span id="paletteLabel">Ocean</span>
+              <span aria-hidden="true">▾</span>
+            </button>
+            <div class="dropdown-menu" role="menu" id="paletteMenu"></div>
+          </div>
+
+          <button id="themeBtn" class="pill-btn" type="button">
+            <span id="themeIcon" aria-hidden="true">☀</span>
+            <span id="themeLabel">Light Mode</span>
+          </button>
+        </div>
+      </div>
+
+      <header class="brand-hero">
+        <div class="brand-title-row">
+          <img id="headerLogo" class="brand-logo" src="" alt="VelocityVibe Systems logo">
+          <h1 id="brandTitle"><span>AlbumJAM</span> MP3 Web Player</h1>
+        </div>
+        <p class="brand-subtitle" id="brandSubtitle">Play MP3s from your local folders</p>
+      </header>
+
+      <section class="player-card" id="playerCardSection" aria-label="Now Playing">
+        <div class="card-top-actions">
+          <label class="icon-btn" for="filesPicker" id="topSelectMp3sBtn" title="Select MP3s">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+          </label>
+          <label class="icon-btn" for="folderPicker" id="topLoadFolderBtn" title="Load folder">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          </label>
+          <button id="scrollActiveBtn" class="icon-btn" type="button" title="Locate active track">
+            <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+          </button>
+          <button id="stopBtn" class="icon-btn" type="button" title="Stop playback">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <div class="now-header">
+          <div class="cover-box" aria-hidden="true">
+            <img id="coverLogo" src="" alt="">
+            <div class="eq" id="eqBars"><i></i><i></i><i></i><i></i></div>
+          </div>
+          <div class="now-meta">
+            <div class="now-kicker">
+              <span class="label" id="nowPlayingLabel">Now Playing</span>
+              <span class="album-ref" id="nowAlbum">Local MP3 Library</span>
+            </div>
+            <div class="now-title-wrap" id="nowTitleWrap">
+              <div class="now-title-track" id="nowTitleTrack">
+                <span class="now-title" id="nowTitle">Select MP3s or load a folder to start</span>
+                <span class="now-title-copy" id="nowTitleCopy" aria-hidden="true"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scrubber-row">
+          <input id="scrub" class="range-track" type="range" min="0" max="100" step="0.1" value="0" aria-label="Seek">
+        </div>
+        <div class="time-row">
+          <span id="curTime">0:00</span>
+          <span id="durTime">--:--</span>
+        </div>
+
+        <div class="vol-row">
+          <button id="muteBtn" class="mute-btn" type="button" title="Mute volume" aria-label="Mute volume" aria-pressed="false"></button>
+          <input id="volumeSlider" class="range-track" type="range" min="0" max="1" step="0.01" value="1" aria-label="Volume">
+          <span class="vol-label" id="volLabel">100%</span>
+        </div>
+
+        <audio id="audio" preload="metadata"></audio>
+      </section>
+
+      <div class="transport" id="transportBar" aria-label="Playback controls">
+        <button id="randomBtn" class="t-btn" type="button" title="Random Play">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
+        </button>
+
+        <button id="prevBtn" class="t-btn" type="button" title="Previous track">
+          <svg class="ico" viewBox="0 0 24 24"><line x1="6" y1="5" x2="6" y2="19"/><polygon points="18 6 9 12 18 18 18 6"/></svg>
+        </button>
+
+        <button id="playBtn" class="t-btn play-main" type="button" title="Play / Pause"></button>
+
+        <button id="nextBtn" class="t-btn" type="button" title="Next track">
+          <svg class="ico" viewBox="0 0 24 24"><polygon points="6 6 15 12 6 18 6 6"/><line x1="18" y1="5" x2="18" y2="19"/></svg>
+        </button>
+
+        <button id="repeatBtn" class="t-btn" type="button" data-repeat="off" title="Repeat: Off">
+          <svg class="ico" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          <span class="repeat-badge" id="repeatBadge">R</span>
+        </button>
+      </div>
+
+      <div class="utility-stack">
+        <div class="input-row">
+          <input id="searchInput" class="search-box" type="search" placeholder="Filter tracks in active folder..." aria-label="Filter tracks">
+          <button id="clearSearchBtn" class="action-btn primary" type="button">Clear</button>
+        </div>
+        <div class="twin-actions">
+          <label class="action-btn" for="filesPicker" id="selectMp3sAction">Select MP3s</label>
+          <label class="action-btn" for="folderPicker" id="loadFolderAction">Load Folder</label>
+        </div>
+        <input id="filesPicker" class="hidden-input" type="file" accept=".mp3,audio/mpeg" multiple>
+        <input id="folderPicker" class="hidden-input" type="file" webkitdirectory directory multiple>
+      </div>
+
+      <div class="banner" id="rotateWarningBanner" role="status" aria-live="polite">
+        <span id="rotateWarningMsg">Turn your phone sideways for landscape. If it stays upright, enable Auto-rotate first.</span>
+        <button id="dismissRotateWarningBtn" class="action-btn primary" type="button">OK</button>
+      </div>
+
+      <div class="banner" id="fallbackBanner">
+        <span id="fallbackMsg">Direct folder path was blocked or not found. Pick your MP3s to play them locally.</span>
+        <label class="action-btn primary" for="filesPicker" id="bannerSelectMp3sBtn">Select MP3s</label>
+      </div>
+
+      <section class="library-panel" id="playlistSection" aria-label="Playlist">
+        <div class="panel-head">
+          <div class="panel-title">
+            <span id="playlistHeading">Playlist</span>
+            <span id="playlistStats" style="color: var(--muted); font-weight: 500;">(0 tracks)</span>
+          </div>
+          <div class="panel-tools">
+            <button id="sortAscBtn" class="mini-tool-btn" type="button" title="Sort A-Z">A↓</button>
+            <button id="sortDescBtn" class="mini-tool-btn" type="button" title="Sort Z-A">Z↑</button>
+            <button id="sortResetBtn" class="mini-tool-btn active" type="button" title="Track order">#</button>
+          </div>
+        </div>
+
+        <div class="album-tabs" id="albumTabs"></div>
+
+        <div class="album-banner">
+          <span class="album-banner-name" id="activeAlbumTitle">Local MP3 Library</span>
+          <span class="album-banner-path" id="activeAlbumPath">No folder loaded</span>
+        </div>
+
+        <div class="track-list" id="trackList"></div>
+      </section>
+
+      <footer class="site-footer" id="pageFooter">
+        <span id="modeNote">Local folder &amp; file playback · portable across folders</span>
+        <div class="footer-links">
+          <span>Created by <a href="https://velocityvibesystems.vercel.app" target="_blank" rel="noopener noreferrer">VelocityVibe Systems</a></span>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <div class="mini-dock" id="miniDock" aria-label="Mini player">
+    <button id="miniPlayBtn" class="mini-play" type="button" title="Play / Pause"></button>
+    <div class="mini-info">
+      <div class="mini-kicker" id="miniKicker">Now Playing</div>
+      <div class="mini-title" id="miniTitle">No track selected</div>
+    </div>
+    <div class="dock-nav-group" aria-label="Page navigation">
+      <button id="miniLocateBtn" class="dock-nav-btn" type="button" title="Locate active track" aria-label="Locate active track">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+      </button>
+      <button id="scrollTopBtn" class="dock-nav-btn" type="button" title="Go to top of page" aria-label="Go to top of page">
+        <svg class="ico" viewBox="0 0 24 24"><line x1="5" y1="5" x2="19" y2="5"/><polyline points="7 14 12 9 17 14"/><line x1="12" y1="9" x2="12" y2="20"/></svg>
+      </button>
+      <button id="scrollBottomBtn" class="dock-nav-btn" type="button" title="Go to bottom of page" aria-label="Go to bottom of page">
+        <svg class="ico" viewBox="0 0 24 24"><line x1="12" y1="4" x2="12" y2="15"/><polyline points="7 10 12 15 17 10"/><line x1="5" y1="19" x2="19" y2="19"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const LOGO_FILE = "./VelocityVibe Systems.png";
+    const FAVICON_FILE = "./VelocityVibe Systems - favicon.png";
+
+    const PLAY_SVG = '<svg class="ico" viewBox="0 0 24 24"><polygon points="7 4 20 12 7 20 7 4" fill="currentColor" stroke="none"/></svg>';
+    const PAUSE_SVG = '<svg class="ico" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none"/></svg>';
+    const VOLUME_SVG = '<svg class="ico" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>';
+    const MUTED_SVG = '<svg class="ico" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>';
+
+    const LANGUAGES = [
+      { code: "en", name: "English", native: "English", dir: "ltr" },
+      { code: "es", name: "Spanish", native: "Español", dir: "ltr" },
+      { code: "pt", name: "Portuguese", native: "Português", dir: "ltr" },
+      { code: "it", name: "Italian", native: "Italiano", dir: "ltr" },
+      { code: "de", name: "German", native: "Deutsch", dir: "ltr" },
+      { code: "fr", name: "French", native: "Français", dir: "ltr" },
+      { code: "zh", name: "Chinese", native: "中文", dir: "ltr" },
+      { code: "yue", name: "Cantonese", native: "粵語", dir: "ltr" },
+      { code: "ja", name: "Japanese", native: "日本語", dir: "ltr" },
+      { code: "ko", name: "Korean", native: "한국어", dir: "ltr" },
+      { code: "hi", name: "Hindi", native: "हिन्दी", dir: "ltr" },
+      { code: "ar", name: "Arabic", native: "العربية", dir: "rtl" },
+      { code: "ms", name: "Malaysian", native: "Bahasa Melayu", dir: "ltr" },
+      { code: "id", name: "Indonesian", native: "Bahasa Indonesia", dir: "ltr" },
+      { code: "vi", name: "Vietnamese", native: "Tiếng Việt", dir: "ltr" }
+    ];
+
+    const TRANSLATIONS = {
+      en: {
+        docTitle: "AlbumJAM MP3 Web Player",
+        landscapeMode: "Landscape Mode",
+        portraitMode: "Portrait Mode",
+        phoneOnlyTitle: "Active on smartphones",
+        rotateWarning: "Turn your phone sideways for landscape. If it stays upright, enable Auto-rotate first.",
+        rotateWarningDismiss: "OK",
+        lightMode: "Light Mode",
+        darkMode: "Dark Mode",
+        brandPrefix: "AlbumJAM",
+        brandSuffix: "MP3 Web Player",
+        subtitle: "Play MP3s from your local folders",
+        nowPlaying: "Now Playing",
+        localLibraryTitle: "Local MP3 Library",
+        noFolderLoaded: "No folder loaded",
+        selectTrackToStart: "Select MP3s or load a folder to start",
+        clickTrackToPlay: "Click a track below to play",
+        folderNoTracks: "Use Select MP3s or Load Folder above to add tracks",
+        emptyLibraryHint: "No MP3 files loaded yet. Click Select MP3s or Load Folder above to play audio from your device.",
+        noTrackSelected: "No track selected",
+        searchPlaceholder: "Filter tracks in active folder...",
+        clearBtn: "Clear",
+        selectMp3s: "Select MP3s",
+        loadFolder: "Load Folder",
+        playlist: "Playlist",
+        trackOne: "track",
+        trackMany: "tracks",
+        noMatchingTracks: (q) => `No matching tracks for "${q}".`,
+        noTracksInFolder: (folder) => `No MP3 tracks listed in ${folder} yet.`,
+        fallbackBlocked: "Direct folder path was blocked or not found. Pick your MP3s to play them locally.",
+        fallbackBlob: (file) => `Could not play "${file || "this MP3"}".`,
+        fallbackFolder: (file, folder) => `Could not open "${file || "MP3"}" from ${folder || "folder"}. Pick your MP3 files once to play them locally.`,
+        relativeModeNote: "Local folder & file playback · portable across folders",
+        localPickerNote: (count) => `Local picker active (${count} MP3s)`,
+        tipRandom: "Random Play",
+        tipPrev: "Previous track",
+        tipPlayPause: "Play / Pause",
+        tipNext: "Next track",
+        tipRepeatOff: "Continuous play (loops to first song after last folder)",
+        tipRepeatOneSong: "Repeat current song (R)",
+        tipSinglePlay: "Single Play — play once then stop (1)",
+        tipLocateActive: "Locate active track",
+        tipStop: "Stop playback",
+        tipMute: "Mute volume",
+        tipUnmute: (pct) => `Unmute volume (${pct}%)`,
+        tipSortAsc: "Sort A-Z",
+        tipSortDesc: "Sort Z-A",
+        tipSortReset: "Track order",
+        tipScrollTop: "Go to top of page",
+        tipScrollBottom: "Go to bottom of page"
+      },
+      es: {
+        docTitle: "AlbumJAM Reproductor Web MP3",
+        landscapeMode: "Modo Horizontal",
+        portraitMode: "Modo Vertical",
+        phoneOnlyTitle: "Activo en teléfonos inteligentes",
+        lightMode: "Modo Claro",
+        darkMode: "Modo Oscuro",
+        brandPrefix: "AlbumJAM",
+        brandSuffix: "Reproductor Web MP3",
+        subtitle: "Reproduce MP3 desde tus carpetas locales",
+        nowPlaying: "Reproduciendo",
+        localLibraryTitle: "Biblioteca MP3 Local",
+        noFolderLoaded: "Ninguna carpeta cargada",
+        selectTrackToStart: "Selecciona MP3 o carga una carpeta para comenzar",
+        clickTrackToPlay: "Haz clic en una pista abajo para reproducir",
+        folderNoTracks: "Usa Elegir MP3 o Cargar Carpeta arriba para añadir pistas",
+        emptyLibraryHint: "Aún no hay archivos MP3 cargados. Haz clic en Elegir MP3 o Cargar Carpeta arriba para reproducir audio de tu dispositivo.",
+        noTrackSelected: "Ninguna pista seleccionada",
+        searchPlaceholder: "Filtrar pistas en la carpeta activa...",
+        clearBtn: "Limpiar",
+        selectMp3s: "Elegir MP3",
+        loadFolder: "Cargar Carpeta",
+        playlist: "Lista de reproducción",
+        trackOne: "pista",
+        trackMany: "pistas",
+        noMatchingTracks: (q) => `No hay pistas que coincidan con "${q}".`,
+        noTracksInFolder: (folder) => `Aún no hay pistas MP3 en ${folder}.`,
+        fallbackBlocked: "La ruta directa de la carpeta fue bloqueada o no se encontró. Elige tus MP3 para reproducirlos localmente.",
+        fallbackBlob: (file) => `No se pudo reproducir "${file || "este MP3"}".`,
+        fallbackFolder: (file, folder) => `No se pudo abrir "${file || "MP3"}" desde ${folder || "la carpeta"}. Selecciona tus archivos MP3 una vez para reproducirlos localmente.`,
+        relativeModeNote: "Reproducción de carpetas y archivos locales · portátil",
+        localPickerNote: (count) => `Selector local activo (${count} MP3)`,
+        tipRandom: "Reproducción aleatoria",
+        tipPrev: "Pista anterior",
+        tipPlayPause: "Reproducir / Pausar",
+        tipNext: "Siguiente pista",
+        tipRepeatOff: "Reproducción continua (vuelve a la primera canción tras la última carpeta)",
+        tipRepeatOneSong: "Repetir canción actual (R)",
+        tipSinglePlay: "Reproducción única: reproducir una vez y detener (1)",
+        tipLocateActive: "Ubicar pista activa",
+        tipStop: "Detener reproducción",
+        tipMute: "Silenciar volumen",
+        tipUnmute: (pct) => `Activar volumen (${pct}%)`,
+        tipSortAsc: "Ordenar A-Z",
+        tipSortDesc: "Ordenar Z-A",
+        tipSortReset: "Orden de pistas",
+        tipScrollTop: "Ir arriba de la página",
+        tipScrollBottom: "Ir abajo de la página"
+      },
+      pt: {
+        docTitle: "AlbumJAM Player Web MP3",
+        landscapeMode: "Modo Paisagem",
+        portraitMode: "Modo Retrato",
+        phoneOnlyTitle: "Ativo em smartphones",
+        lightMode: "Modo Claro",
+        darkMode: "Modo Escuro",
+        brandPrefix: "AlbumJAM",
+        brandSuffix: "Player Web MP3",
+        subtitle: "Reproduza MP3s das suas pastas locais",
+        nowPlaying: "Tocando Agora",
+        localLibraryTitle: "Biblioteca MP3 Local",
+        noFolderLoaded: "Nenhuma pasta carregada",
+        selectTrackToStart: "Selecione MP3s ou carregue uma pasta para começar",
+        clickTrackToPlay: "Clique em uma faixa abaixo para tocar",
+        folderNoTracks: "Use Selecionar MP3s ou Carregar Pasta acima para adicionar faixas",
+        emptyLibraryHint: "Nenhum arquivo MP3 carregado ainda. Clique em Selecionar MP3s ou Carregar Pasta acima para tocar áudios do seu dispositivo.",
+        noTrackSelected: "Nenhuma faixa selecionada",
+        searchPlaceholder: "Filtrar faixas na pasta ativa...",
+        clearBtn: "Limpar",
+        selectMp3s: "Selecionar MP3s",
+        loadFolder: "Carregar Pasta",
+        playlist: "Playlist",
+        trackOne: "faixa",
+        trackMany: "faixas",
+        noMatchingTracks: (q) => `Nenhuma faixa encontrada para "${q}".`,
+        noTracksInFolder: (folder) => `Nenhuma faixa MP3 listada em ${folder} ainda.`,
+        fallbackBlocked: "O caminho direto da pasta foi bloqueado ou não encontrado. Escolha seus MP3s para tocar localmente.",
+        fallbackBlob: (file) => `Não foi possível reproduzir "${file || "este MP3"}".`,
+        fallbackFolder: (file, folder) => `Não foi possível abrir "${file || "MP3"}" de ${folder || "pasta"}. Selecione seus arquivos MP3 uma vez para tocar localmente.`,
+        relativeModeNote: "Reprodução de pastas e arquivos locais · portátil",
+        localPickerNote: (count) => `Seletor local ativo (${count} MP3s)`,
+        tipRandom: "Reprodução aleatória",
+        tipPrev: "Faixa anterior",
+        tipPlayPause: "Tocar / Pausar",
+        tipNext: "Próxima faixa",
+        tipRepeatOff: "Reprodução contínua (volta à primeira música após a última pasta)",
+        tipRepeatOneSong: "Repetir música atual (R)",
+        tipSinglePlay: "Reprodução única — tocar uma vez e parar (1)",
+        tipLocateActive: "Localizar faixa ativa",
+        tipStop: "Parar reprodução",
+        tipMute: "Sem áudio",
+        tipUnmute: (pct) => `Ativar áudio (${pct}%)`,
+        tipSortAsc: "Ordenar A-Z",
+        tipSortDesc: "Ordenar Z-A",
+        tipSortReset: "Ordem das faixas",
+        tipScrollTop: "Ir para o topo da página",
+        tipScrollBottom: "Ir para o fim da página"
+      },
+      it: {
+        docTitle: "AlbumJAM Lettore Web MP3",
+        landscapeMode: "Modalità Orizzontale",
+        portraitMode: "Modalità Verticale",
+        phoneOnlyTitle: "Attivo sugli smartphone",
+        lightMode: "Modalità Chiara",
+        darkMode: "Modalità Scura",
+        brandPrefix: "AlbumJAM",
+        brandSuffix: "Lettore Web MP3",
+        subtitle: "Riproduci MP3 dalle tue cartelle locali",
+        nowPlaying: "In Riproduzione",
+        localLibraryTitle: "Libreria MP3 Locale",
+        noFolderLoaded: "Nessuna cartella caricata",
+        selectTrackToStart: "Seleziona MP3 o carica una cartella per iniziare",
+        clickTrackToPlay: "Clicca su una traccia qui sotto per riprodurre",
+        folderNoTracks: "Usa Seleziona MP3 o Carica Cartella sopra per aggiungere tracce",
+        emptyLibraryHint: "Nessun file MP3 caricato. Clicca su Seleziona MP3 o Carica Cartella sopra per riprodurre audio dal tuo dispositivo.",
+        noTrackSelected: "Nessuna traccia selezionata",
+        searchPlaceholder: "Filtra tracce nella cartella attiva...",
+        clearBtn: "Pulisci",
+        selectMp3s: "Seleziona MP3",
+        loadFolder: "Carica Cartella",
+        playlist: "Playlist",
+        trackOne: "traccia",
+        trackMany: "tracce",
+        noMatchingTracks: (q) => `Nessuna traccia trovata per "${q}".`,
+        noTracksInFolder: (folder) => `Nessun brano MP3 elencato in ${folder}.`,
+        fallbackBlocked: "Il percorso diretto della cartella è bloccato o non trovato. Scegli i tuoi MP3 per riprodurli in locale.",
+        fallbackBlob: (file) => `Impossibile riprodurre "${file || "questo MP3"}".`,
+        fallbackFolder: (file, folder) => `Impossibile aprire "${file || "MP3"}" da ${folder || "cartella"}. Seleziona i file MP3 una volta per riprodurli in locale.`,
+        relativeModeNote: "Riproduzione file e cartelle locali · portatile",
+        localPickerNote: (count) => `Selettore locale attivo (${count} MP3)`,
+        tipRandom: "Riproduzione casuale",
+        tipPrev: "Traccia precedente",
+        tipPlayPause: "Riproduci / Pausa",
+        tipNext: "Traccia successiva",
+        tipRepeatOff: "Riproduzione continua (torna al primo brano dopo l'ultima cartella)",
+        tipRepeatOneSong: "Ripeti brano corrente (R)",
+        tipSinglePlay: "Riproduzione singola — riproduci una volta e ferma (1)",
+        tipLocateActive: "Individua traccia attiva",
+        tipStop: "Interrompi riproduzione",
+        tipMute: "Muto",
+        tipUnmute: (pct) => `Riattiva audio (${pct}%)`,
+        tipSortAsc: "Ordina A-Z",
+        tipSortDesc: "Ordina Z-A",
+        tipSortReset: "Ordine tracce",
+        tipScrollTop: "Vai in cima alla pagina",
+        tipScrollBottom: "Vai in fondo alla pagina"
+      },
+      de: {
+        docTitle: "AlbumJAM MP3-Web-Player",
+        landscapeMode: "Querformat",
+        portraitMode: "Hochformat",
+        phoneOnlyTitle: "Auf Smartphones aktiv",
+        lightMode: "Heller Modus",
+        darkMode: "Dunkler Modus",
+        brandPrefix: "AlbumJAM",
+        brandSuffix: "MP3-Web-Player",
+        subtitle: "Spiele MP3s aus deinen lokalen Ordnern ab",
+        nowPlaying: "Aktueller Titel",
+        localLibraryTitle: "Lokale MP3-Bibliothek",
+        noFolderLoaded: "Kein Ordner geladen",
+        selectTrackToStart: "MP3s auswählen oder Ordner laden, um zu starten",
+        clickTrackToPlay: "Unten auf einen Titel klicken zum Abspielen",
+        folderNoTracks: "Nutze oben MP3s wählen oder Ordner laden, um Titel hinzuzufügen",
+        emptyLibraryHint: "Noch keine MP3-Dateien geladen. Klicke oben auf MP3s wählen oder Ordner laden, um Musik von deinem Gerät abzuspielen.",
+        noTrackSelected: "Kein Titel ausgewählt",
+        searchPlaceholder: "Titel im aktiven Ordner filtern...",
+        clearBtn: "Leeren",
+        selectMp3s: "MP3s wählen",
+        loadFolder: "Ordner laden",
+        playlist: "Wiedergabeliste",
+        trackOne: "Titel",
+        trackMany: "Titel",
+        noMatchingTracks: (q) => `Keine passenden Titel für "${q}".`,
+        noTracksInFolder: (folder) => `Noch keine MP3-Titel in ${folder} gelistet.`,
+        fallbackBlocked: "Direkter Ordnerpfad blockiert oder nicht gefunden. Wähle deine MP3s für die lokale Wiedergabe.",
+        fallbackBlob: (file) => `"${file || "Diese MP3"}" konnte nicht abgespielt werden.`,
+        fallbackFolder: (file, folder) => `"${file || "MP3"}" aus ${folder || "Ordner"} konnte nicht geöffnet werden. MP3-Dateien einmal auswählen, um sie lokal abzuspielen.`,
+        relativeModeNote: "Lokale Ordner- & Dateiwiedergabe · portabel",
+        localPickerNote: (count) => `Lokale Auswahl aktiv (${count} MP3s)`,
+        tipRandom: "Zufallswiedergabe",
+        tipPrev: "Vorheriger Titel",
+        tipPlayPause: "Abspielen / Pause",
+        tipNext: "Nächster Titel",
+        tipRepeatOff: "Dauerwiedergabe (springt nach letztem Ordner zum ersten Song)",
+        tipRepeatOneSong: "Aktuellen Song wiederholen (R)",
+        tipSinglePlay: "Einzelwiedergabe — einmal abspielen und stoppen (1)",
+        tipLocateActive: "Aktiven Titel anzeigen",
+        tipStop: "Wiedergabe stoppen",
+        tipMute: "Stummschalten",
+        tipUnmute: (pct) => `Ton einschalten (${pct}%)`,
+        tipSortAsc: "Sortieren A-Z",
+        tipSortDesc: "Sortieren Z-A",
+        tipSortReset: "Titelreihenfolge",
+        tipScrollTop: "Zum Seitenanfang",
+        tipScrollBottom: "Zum Seitenende"
+      },
+      fr: {
+        docTitle: "AlbumJAM Lecteur Web MP3",
+        landscapeMode: "Mode Paysage",
+        portraitMode: "Mode Portrait",
+        phoneOnlyTitle: "Actif sur smartphones",
+        lightMode: "Mode Clair",
+        darkMode: "Mode Sombre",
+        brandPrefix: "AlbumJAM",
+        brandSuffix: "Lecteur Web MP3",
+        subtitle: "Lisez des MP3 depuis vos dossiers locaux",
+        nowPlaying: "Lecture en cours",
+        localLibraryTitle: "Bibliothèque MP3 Locale",
+        noFolderLoaded: "Aucun dossier chargé",
+        selectTrackToStart: "Sélectionnez des MP3 ou chargez un dossier pour démarrer",
+        clickTrackToPlay: "Cliquez sur un morceau ci-dessous pour lire",
+        folderNoTracks: "Utilisez Choisir des MP3 ou Charger un dossier ci-dessus",
+        emptyLibraryHint: "Aucun fichier MP3 chargé. Cliquez sur Choisir des MP3 ou Charger un dossier ci-dessus pour lire vos fichiers.",
+        noTrackSelected: "Aucun morceau sélectionné",
+        searchPlaceholder: "Filtrer les morceaux du dossier actif...",
+        clearBtn: "Effacer",
+        selectMp3s: "Choisir des MP3",
+        loadFolder: "Charger un dossier",
+        playlist: "Liste de lecture",
+        trackOne: "morceau",
+        trackMany: "morceaux",
+        noMatchingTracks: (q) => `Aucun morceau correspondant à "${q}".`,
+        noTracksInFolder: (folder) => `Aucun fichier MP3 listé dans ${folder} pour l'instant.`,
+        fallbackBlocked: "Le chemin direct du dossier est bloqué ou introuvable. Choisissez vos MP3 pour les lire localement.",
+        fallbackBlob: (file) => `Impossible de lire "${file || "ce MP3"}".`,
+        fallbackFolder: (file, folder) => `Impossible d'ouvrir "${file || "MP3"}" depuis ${folder || "le dossier"}. Sélectionnez vos MP3 une fois pour les lire localement.`,
+        relativeModeNote: "Lecture de dossiers et fichiers locaux · portable",
+        localPickerNote: (count) => `Sélecteur local actif (${count} MP3)`,
+        tipRandom: "Lecture aléatoire",
+        tipPrev: "Morceau précédent",
+        tipPlayPause: "Lecture / Pause",
+        tipNext: "Morceau suivant",
+        tipRepeatOff: "Lecture continue (revient au premier titre après le dernier dossier)",
+        tipRepeatOneSong: "Répéter le morceau actuel (R)",
+        tipSinglePlay: "Lecture unique — lire une fois puis arrêter (1)",
+        tipLocateActive: "Localiser le morceau actif",
+        tipStop: "Arrêter la lecture",
+        tipMute: "Couper le son",
+        tipUnmute: (pct) => `Rétablir le son (${pct}%)`,
+        tipSortAsc: "Trier A-Z",
+        tipSortDesc: "Trier Z-A",
+        tipSortReset: "Ordre des pistes",
+        tipScrollTop: "Haut de page",
+        tipScrollBottom: "Bas de page"
+      },
+      zh: {
+        docTitle: "AlbumJAM MP3 网页播放器",
+        landscapeMode: "横屏模式",
+        portraitMode: "竖屏模式",
+        phoneOnlyTitle: "适用于智能手机",
+        lightMode: "浅色模式",
+        darkMode: "深色模式",
+        brandPrefix: "AlbumJAM",
+        brandSuffix: "MP3 网页播放器",
+        subtitle: "播放本地文件夹中的 MP3",
+        nowPlaying: "正在播放",
+        localLibraryTitle: "本地 MP3 曲库",
+        noFolderLoaded: "未加载文件夹",
+        selectTrackToStart: "选择 MP3 或加载文件夹开始播放",
+        clickTrackToPlay: "点击下方曲目进行播放",
+        folderNoTracks: "请点击上方的“选择 MP3”或“加载文件夹”添加曲目",
+        emptyLibraryHint: "尚未加载 MP3 文件。请点击上方的“选择 MP3”或“加载文件夹”从您的设备播放音频。",
+        noTrackSelected: "未选择曲目",
+        searchPlaceholder: "筛选当前文件夹中的曲目...",
+        clearBtn: "清除",
+        selectMp3s: "选择 MP3",
+        loadFolder: "加载文件夹",
+        playlist: "播放列表",
+        trackOne: "首",
+        trackMany: "首",
+        noMatchingTracks: (q) => `未找到与“${q}”匹配的曲目。`,
+        noTracksInFolder: (folder) => `${folder} 中尚未列出 MP3 曲目。`,
+        fallbackBlocked: "直接文件夹路径被阻止或未找到。请选择本地 MP3 文件进行播放。",
+        fallbackBlob: (file) => `无法播放“${file || "此 MP3"}”。`,
+        fallbackFolder: (file, folder) => `无法从 ${folder || "文件夹"} 打开“${file || "MP3"}”。请先选择本地 MP3 文件以进行播放。`,
+        relativeModeNote: "本地文件夹与文件播放 · 跨文件夹可移植",
+        localPickerNote: (count) => `本地选择器已启用（${count} 个 MP3）`,
+        tipRandom: "随机播放",
+        tipPrev: "上一首",
+        tipPlayPause: "播放 / 暂停",
+        tipNext: "下一首",
+        tipRepeatOff: "连续播放（最后一个文件夹结束后循环回第一首）",
+        tipRepeatOneSong: "单曲循环 (R)",
+        tipSinglePlay: "单曲播放一次后停止 (1)",
+        tipLocateActive: "定位当前曲目",
+        tipStop: "停止播放",
+        tipMute: "静音",
+        tipUnmute: (pct) => `取消静音 (${pct}%)`,
+        tipSortAsc: "升序 A-Z",
+        tipSortDesc: "降序 Z-A",
+        tipSortReset: "默认曲目顺序",
+        tipScrollTop: "回到页面顶部",
+        tipScrollBottom: "前往页面底部"
+      },
+      yue: {
+        docTitle: "AlbumJAM MP3 網頁播放器",
+        landscapeMode: "橫向模式",
+        portraitMode: "直向模式",
+        phoneOnlyTitle: "適用於智能手機",
+        lightMode: "淺色模式",
+        darkMode: "深色模式",
+        brandPrefix: "AlbumJAM",
+        brandSuffix: "MP3 網頁播放器",
+        subtitle: "播放本機資料夾入面嘅 MP3",
+        nowPlaying: "現正播放",
+        localLibraryTitle: "本機 MP3 曲庫",
+        noFolderLoaded: "未載入資料夾",
+        selectTrackToStart: "揀選 MP3 或載入資料夾開始播放",
+        clickTrackToPlay: "撳下面曲目播放",
+        folderNoTracks: "請撳上面嘅「揀選 MP3」或「載入資料夾」加入曲目",
+        emptyLibraryHint: "暫時未載入 MP3 檔案。請撳上面嘅「揀選 MP3」或「載入資料夾」從你嘅裝置播放音樂。",
+        noTrackSelected: "未揀選曲目",
+        searchPlaceholder: "篩選現用資料夾入面嘅曲目...",
+        clearBtn: "清除",
+        selectMp3s: "揀選 MP3",
+        loadFolder: "載入資料夾",
+        playlist: "播放清單",
+        trackOne: "首",
+        trackMany: "首",
+        noMatchingTracks: (q) => `搵唔到符合「${q}」嘅曲目。`,
+        noTracksInFolder: (folder) => `${folder} 暫時未有列出 MP3 曲目。`,
+        fallbackBlocked: "直接資料夾路徑被封鎖或搵唔到。請揀選本機 MP3 播放。",
+        fallbackBlob: (file) => `未能播放「${file || "呢個 MP3"}」。`,
+        fallbackFolder: (file, folder) => `未能從 ${folder || "資料夾"} 開啟「${file || "MP3"}」。請先揀選本機 MP3 檔案播放。`,
+        relativeModeNote: "本機資料夾及檔案播放 · 跨資料夾可攜",
+        localPickerNote: (count) => `本機揀選器已啟用（${count} 個 MP3）`,
+        tipRandom: "隨機播放",
+        tipPrev: "上一首",
+        tipPlayPause: "播放 / 暫停",
+        tipNext: "下一首",
+        tipRepeatOff: "連續播放（最後一個資料夾完咗會返去第一首）",
+        tipRepeatOneSong: "單曲重複 (R)",
+        tipSinglePlay: "單曲播一次即停 (1)",
+        tipLocateActive: "定位現正播放曲目",
+        tipStop: "停止播放",
+        tipMute: "靜音",
+        tipUnmute: (pct) => `取消靜音 (${pct}%)`,
+        tipSortAsc: "排序 A-Z",
+        tipSortDesc: "排序 Z-A",
+        tipSortReset: "原本曲目次序",
+        tipScrollTop: "去頁頂",
+        tipScrollBottom: "去頁底"
+      },
+      ja: {
+        docTitle: "AlbumJAM MP3 Webプレーヤー",
+        landscapeMode: "横画面モード",
+        portraitMode: "縦画面モード",
+        phoneOnlyTitle: "スマートフォンで利用可能",
+        lightMode: "ライトモード",
+        darkMode: "ダークモード",
+        brandPrefix: "AlbumJAM",
+        brandSuffix: "MP3 Webプレーヤー",
+        subtitle: "ローカルフォルダのMP3を再生",
+        nowPlaying: "再生中",
+        localLibraryTitle: "ローカルMP3ライブラリ",
+        noFolderLoaded: "フォルダ未読込",
+        selectTrackToStart: "MP3を選択するかフォルダを読み込んで開始",
+        clickTrackToPlay: "下のトラックをクリックして再生",
+        folderNoTracks: "上の「MP3を選択」または「フォルダを読込」から曲を追加してください",
+        emptyLibraryHint: "MP3ファイルがまだ読み込まれていません。上の「MP3を選択」または「フォルダを読込」をクリックして端末の音声を再生してください。",
+        noTrackSelected: "トラックが選択されていません",
+        searchPlaceholder: "現在のフォルダ内のトラックを検索...",
+        clearBtn: "クリア",
+        selectMp3s: "MP3を選択",
+        loadFolder: "フォルダを読込",
+        playlist: "プレイリスト",
+        trackOne: "曲",
+        trackMany: "曲",
+        noMatchingTracks: (q) => `“${q}” に一致するトラックはありません。`,
+        noTracksInFolder: (folder) => `${folder} にMP3トラックはまだありません。`,
+        fallbackBlocked: "直接フォルダパスがブロックされたか見つかりません。ローカルのMP3を選択してください。",
+        fallbackBlob: (file) => `“${file || "このMP3"}” を再生できませんでした。`,
+        fallbackFolder: (file, folder) => `${folder || "フォルダ"} から “${file || "MP3"}” を開けませんでした。ローカル再生するにはMP3ファイルを選択してください。`,
+        relativeModeNote: "ローカルフォルダ・ファイル再生 · ポータブル対応",
+        localPickerNote: (count) => `ローカル選択が有効（${count} 曲）`,
+        tipRandom: "ランダム再生",
+        tipPrev: "前のトラック",
+        tipPlayPause: "再生 / 一時停止",
+        tipNext: "次のトラック",
+        tipRepeatOff: "連続再生（最後のフォルダ後に最初の曲へ戻ります）",
+        tipRepeatOneSong: "現在の曲をリピート (R)",
+        tipSinglePlay: "1回再生して停止 (1)",
+        tipLocateActive: "再生中の曲へ移動",
+        tipStop: "再生停止",
+        tipMute: "ミュート",
+        tipUnmute: (pct) => `ミュート解除 (${pct}%)`,
+        tipSortAsc: "昇順 A-Z",
+        tipSortDesc: "降順 Z-A",
+        tipSortReset: "トラック順",
+        tipScrollTop: "ページ上部へ移動",
+        tipScrollBottom: "ページ下部へ移動"
+      },
+      ko: {
+        docTitle: "AlbumJAM MP3 웹 플레이어",
+        landscapeMode: "가로 모드",
+        portraitMode: "세로 모드",
+        phoneOnlyTitle: "스마트폰에서 활성화됨",
+        lightMode: "라이트 모드",
+        darkMode: "다크 모드",
+        brandPrefix: "AlbumJAM",
+        brandSuffix: "MP3 웹 플레이어",
+        subtitle: "로컬 폴더의 MP3 재생",
+        nowPlaying: "재생 중",
+        localLibraryTitle: "로컬 MP3 라이브러리",
+        noFolderLoaded: "불러온 폴더 없음",
+        selectTrackToStart: "시작하려면 MP3를 선택하거나 폴더를 불러오세요",
+        clickTrackToPlay: "아래 트랙을 클릭하여 재생",
+        folderNoTracks: "위의 MP3 선택 또는 폴더 불러오기를 사용하여 트랙을 추가하세요",
+        emptyLibraryHint: "아직 불러온 MP3 파일이 없습니다. 위의 MP3 선택 또는 폴더 불러오기를 클릭하여 기기의 오디오를 재생하세요.",
+        noTrackSelected: "선택된 트랙 없음",
+        searchPlaceholder: "현재 폴더의 트랙 필터링...",
+        clearBtn: "지우기",
+        selectMp3s: "MP3 선택",
+        loadFolder: "폴더 불러오기",
+        playlist: "재생목록",
+        trackOne: "곡",
+        trackMany: "곡",
+        noMatchingTracks: (q) => `"${q}"에 일치하는 트랙이 없습니다.`,
+        noTracksInFolder: (folder) => `${folder}에 아직 MP3 트랙이 없습니다.`,
+        fallbackBlocked: "직접 폴더 경로가 차단되었거나 찾을 수 없습니다. 로컬에서 재생할 MP3를 선택하세요.",
+        fallbackBlob: (file) => `"${file || "이 MP3"}"을(를) 재생할 수 없습니다.`,
+        fallbackFolder: (file, folder) => `${folder || "폴더"}에서 "${file || "MP3"}"을(를) 열 수 없습니다. 로컬 재생을 위해 MP3 파일을 선택하세요.`,
+        relativeModeNote: "로컬 폴더 및 파일 재생 · 폴더 간 이동 가능",
+        localPickerNote: (count) => `로컬 선택기 활성 (${count}개 MP3)`,
+        tipRandom: "무작위 재생",
+        tipPrev: "이전 트랙",
+        tipPlayPause: "재생 / 일시정지",
+        tipNext: "다음 트랙",
+        tipRepeatOff: "연속 재생 (마지막 폴더 후 첫 곡으로 반복)",
+        tipRepeatOneSong: "현재 곡 반복 (R)",
+        tipSinglePlay: "한 곡 재생 후 정지 (1)",
+        tipLocateActive: "현재 트랙 찾기",
+        tipStop: "재생 정지",
+        tipMute: "음소거",
+        tipUnmute: (pct) => `음소거 해제 (${pct}%)`,
+        tipSortAsc: "오름차순 A-Z",
+        tipSortDesc: "내림차순 Z-A",
+        tipSortReset: "트랙 순서",
+        tipScrollTop: "페이지 맨 위로",
+        tipScrollBottom: "페이지 맨 아래로"
+      },
+      hi: {
+        docTitle: "AlbumJAM MP3 वेब प्लेयर",
+        landscapeMode: "लैंडस्केप मोड",
+        portraitMode: "पोर्ट्रेट मोड",
+        phoneOnlyTitle: "स्मार्टफ़ोन पर सक्रिय",
+        lightMode: "लाइट मोड",
+        darkMode: "डार्क मोड",
+        brandPrefix: "AlbumJAM",
+        brandSuffix: "MP3 वेब प्लेयर",
+        subtitle: "अपने लोकल फ़ोल्डर से MP3 चलाएँ",
+        nowPlaying: "अभी चल रहा है",
+        localLibraryTitle: "लोकल MP3 लाइब्रेरी",
+        noFolderLoaded: "कोई फ़ोल्डर लोड नहीं है",
+        selectTrackToStart: "शुरू करने के लिए MP3 चुनें या फ़ोल्डर लोड करें",
+        clickTrackToPlay: "चलाने के लिए नीचे किसी ट्रैक पर क्लिक करें",
+        folderNoTracks: "ट्रैक जोड़ने के लिए ऊपर MP3 चुनें या फ़ोल्डर लोड करें का उपयोग करें",
+        emptyLibraryHint: "अभी कोई MP3 फ़ाइल लोड नहीं हुई है। अपने डिवाइस से ऑडियो चलाने के लिए ऊपर MP3 चुनें या फ़ोल्डर लोड करें पर क्लिक करें।",
+        noTrackSelected: "कोई ट्रैक नहीं चुना गया",
+        searchPlaceholder: "सक्रिय फ़ोल्डर में ट्रैक फ़िल्टर करें...",
+        clearBtn: "साफ़ करें",
+        selectMp3s: "MP3 चुनें",
+        loadFolder: "फ़ोल्डर लोड करें",
+        playlist: "प्लेलिस्ट",
+        trackOne: "ट्रैक",
+        trackMany: "ट्रैक",
+        noMatchingTracks: (q) => `"${q}" के लिए कोई मेल खाता ट्रैक नहीं मिला।`,
+        noTracksInFolder: (folder) => `${folder} में अभी कोई MP3 ट्रैक सूचीबद्ध नहीं है।`,
+        fallbackBlocked: "सीधा फ़ोल्डर पथ अवरुद्ध या नहीं मिला। लोकल रूप से चलाने के लिए अपने MP3 चुनें।",
+        fallbackBlob: (file) => `"${file || "यह MP3"}" नहीं चलाया जा सका।`,
+        fallbackFolder: (file, folder) => `${folder || "फ़ोल्डर"} से "${file || "MP3"}" नहीं खोला जा सका। लोकल प्लेबैक के लिए MP3 फ़ाइलें चुनें।`,
+        relativeModeNote: "लोकल फ़ोल्डर और फ़ाइल प्लेबैक · पोर्टेबल",
+        localPickerNote: (count) => `लोकल पिकर सक्रिय (${count} MP3)`,
+        tipRandom: "रैंडम प्ले",
+        tipPrev: "पिछला ट्रैक",
+        tipPlayPause: "चलाएँ / रोकें",
+        tipNext: "अगला ट्रैक",
+        tipRepeatOff: "निरंतर प्ले (अंतिम फ़ोल्डर के बाद पहले गाने पर लौटता है)",
+        tipRepeatOneSong: "वर्तमान गाना दोहराएँ (R)",
+        tipSinglePlay: "एक बार चलाएँ और रोकें (1)",
+        tipLocateActive: "सक्रिय ट्रैक खोजें",
+        tipStop: "प्लेबैक रोकें",
+        tipMute: "म्यूट करें",
+        tipUnmute: (pct) => `अनम्यूट करें (${pct}%)`,
+        tipSortAsc: "क्रमबद्ध करें A-Z",
+        tipSortDesc: "क्रमबद्ध करें Z-A",
+        tipSortReset: "ट्रैक क्रम",
+        tipScrollTop: "पृष्ठ के शीर्ष पर जाएँ",
+        tipScrollBottom: "पृष्ठ के नीचे जाएँ"
+      },
+      ar: {
+        docTitle: "AlbumJAM مشغل الويب MP3",
+        landscapeMode: "وضع أفقي",
+        portraitMode: "وضع عمودي",
+        phoneOnlyTitle: "نشط على الهواتف الذكية",
+        lightMode: "الوضع الفاتح",
+        darkMode: "الوضع الداكن",
+        brandPrefix: "AlbumJAM",
+        brandSuffix: "مشغل الويب MP3",
+        subtitle: "شغّل ملفات MP3 من مجلداتك المحلية",
+        nowPlaying: "قيد التشغيل",
+        localLibraryTitle: "مكتبة MP3 المحلية",
+        noFolderLoaded: "لم يتم تحميل أي مجلد",
+        selectTrackToStart: "اختر ملفات MP3 أو حمّل مجلدًا للبدء",
+        clickTrackToPlay: "انقر على مقطع أدناه للتشغيل",
+        folderNoTracks: "استخدم اختيار MP3 أو تحميل مجلد أعلاه لإضافة مقاطع",
+        emptyLibraryHint: "لم يتم تحميل أي ملفات MP3 بعد. انقر على اختيار MP3 أو تحميل مجلد أعلاه لتشغيل الصوت من جهازك.",
+        noTrackSelected: "لم يتم اختيار مقطع",
+        searchPlaceholder: "تصفية المقاطع في المجلد النشط...",
+        clearBtn: "مسح",
+        selectMp3s: "اختيار MP3",
+        loadFolder: "تحميل مجلد",
+        playlist: "قائمة التشغيل",
+        trackOne: "مقطع",
+        trackMany: "مقاطع",
+        noMatchingTracks: (q) => `لا توجد مقاطع مطابقة لـ "${q}".`,
+        noTracksInFolder: (folder) => `لا توجد مقاطع MP3 مدرجة في ${folder} بعد.`,
+        fallbackBlocked: "تم حظر مسار المجلد المباشر أو لم يُعثر عليه. اختر ملفات MP3 لتشغيلها محليًا.",
+        fallbackBlob: (file) => `تعذر تشغيل "${file || "ملف MP3 هذا"}".`,
+        fallbackFolder: (file, folder) => `تعذر فتح "${file || "MP3"}" من ${folder || "المجلد"}. اختر ملفات MP3 مرة واحدة لتشغيلها محليًا.`,
+        relativeModeNote: "تشغيل المجلدات والملفات المحلية · قابل للنقل",
+        localPickerNote: (count) => `المنتقي المحلي نشط (${count} MP3)`,
+        tipRandom: "تشغيل عشوائي",
+        tipPrev: "المقطع السابق",
+        tipPlayPause: "تشغيل / إيقاف مؤقت",
+        tipNext: "المقطع التالي",
+        tipRepeatOff: "تشغيل مستمر (يعود للأغنية الأولى بعد آخر مجلد)",
+        tipRepeatOneSong: "تكرار الأغنية الحالية (R)",
+        tipSinglePlay: "تشغيل لمرة واحدة ثم إيقاف (1)",
+        tipLocateActive: "تحديد المقطع النشط",
+        tipStop: "إيقاف التشغيل",
+        tipMute: "كتم الصوت",
+        tipUnmute: (pct) => `إلغاء الكتم (${pct}%)`,
+        tipSortAsc: "ترتيب تصاعدي A-Z",
+        tipSortDesc: "ترتيب تنازلي Z-A",
+        tipSortReset: "ترتيب المقاطع",
+        tipScrollTop: "الانتقال إلى أعلى الصفحة",
+        tipScrollBottom: "الانتقال إلى أسفل الصفحة"
+      },
+      ms: {
+        docTitle: "AlbumJAM Pemain Web MP3",
+        landscapeMode: "Mod Landskap",
+        portraitMode: "Mod Potret",
+        phoneOnlyTitle: "Aktif pada telefon pintar",
+        lightMode: "Mod Cerah",
+        darkMode: "Mod Gelap",
+        brandPrefix: "AlbumJAM",
+        brandSuffix: "Pemain Web MP3",
+        subtitle: "Mainkan MP3 daripada folder tempatan anda",
+        nowPlaying: "Sedang Dimainkan",
+        localLibraryTitle: "Pustaka MP3 Tempatan",
+        noFolderLoaded: "Tiada folder dimuatkan",
+        selectTrackToStart: "Pilih MP3 atau muat folder untuk bermula",
+        clickTrackToPlay: "Klik trek di bawah untuk dimainkan",
+        folderNoTracks: "Gunakan Pilih MP3 atau Muat Folder di atas untuk menambah trek",
+        emptyLibraryHint: "Tiada fail MP3 dimuatkan lagi. Klik Pilih MP3 atau Muat Folder di atas untuk memainkan audio daripada peranti anda.",
+        noTrackSelected: "Tiada trek dipilih",
+        searchPlaceholder: "Tapis trek dalam folder aktif...",
+        clearBtn: "Kosongkan",
+        selectMp3s: "Pilih MP3",
+        loadFolder: "Muat Folder",
+        playlist: "Senarai Main",
+        trackOne: "trek",
+        trackMany: "trek",
+        noMatchingTracks: (q) => `Tiada trek sepadan untuk "${q}".`,
+        noTracksInFolder: (folder) => `Tiada trek MP3 disenaraikan dalam ${folder} lagi.`,
+        fallbackBlocked: "Laluan folder langsung disekat atau tidak ditemui. Pilih MP3 anda untuk memainkannya secara tempatan.",
+        fallbackBlob: (file) => `Tidak dapat memainkan "${file || "MP3 ini"}".`,
+        fallbackFolder: (file, folder) => `Tidak dapat membuka "${file || "MP3"}" daripada ${folder || "folder"}. Pilih fail MP3 anda sekali untuk memainkannya secara tempatan.`,
+        relativeModeNote: "Main balik folder & fail tempatan · mudah alih",
+        localPickerNote: (count) => `Pemilih tempatan aktif (${count} MP3)`,
+        tipRandom: "Main Rawak",
+        tipPrev: "Trek sebelumnya",
+        tipPlayPause: "Main / Jeda",
+        tipNext: "Trek seterusnya",
+        tipRepeatOff: "Main berterusan (kembali ke lagu pertama selepas folder terakhir)",
+        tipRepeatOneSong: "Ulang lagu semasa (R)",
+        tipSinglePlay: "Main Sekali — main sekali kemudian berhenti (1)",
+        tipLocateActive: "Cari trek aktif",
+        tipStop: "Hentikan main balik",
+        tipMute: "Bisukan kelantangan",
+        tipUnmute: (pct) => `Nyahbisu kelantangan (${pct}%)`,
+        tipSortAsc: "Susun A-Z",
+        tipSortDesc: "Susun Z-A",
+        tipSortReset: "Susunan trek",
+        tipScrollTop: "Ke bahagian atas halaman",
+        tipScrollBottom: "Ke bahagian bawah halaman"
+      },
+      id: {
+        docTitle: "AlbumJAM Pemutar Web MP3",
+        landscapeMode: "Mode Lanskap",
+        portraitMode: "Mode Potret",
+        phoneOnlyTitle: "Aktif di ponsel cerdas",
+        lightMode: "Mode Terang",
+        darkMode: "Mode Gelap",
+        brandPrefix: "AlbumJAM",
+        brandSuffix: "Pemutar Web MP3",
+        subtitle: "Putar MP3 dari folder lokal Anda",
+        nowPlaying: "Sedang Diputar",
+        localLibraryTitle: "Pustaka MP3 Lokal",
+        noFolderLoaded: "Belum ada folder dimuat",
+        selectTrackToStart: "Pilih MP3 atau muat folder untuk memulai",
+        clickTrackToPlay: "Klik trek di bawah untuk memutar",
+        folderNoTracks: "Gunakan Pilih MP3 atau Muat Folder di atas untuk menambahkan trek",
+        emptyLibraryHint: "Belum ada file MP3 yang dimuat. Klik Pilih MP3 atau Muat Folder di atas untuk memutar audio dari perangkat Anda.",
+        noTrackSelected: "Tidak ada trek dipilih",
+        searchPlaceholder: "Filter trek di folder aktif...",
+        clearBtn: "Bersihkan",
+        selectMp3s: "Pilih MP3",
+        loadFolder: "Muat Folder",
+        playlist: "Daftar Putar",
+        trackOne: "trek",
+        trackMany: "trek",
+        noMatchingTracks: (q) => `Tidak ada trek yang cocok untuk "${q}".`,
+        noTracksInFolder: (folder) => `Belum ada trek MP3 terdaftar di ${folder}.`,
+        fallbackBlocked: "Jalur folder langsung diblokir atau tidak ditemukan. Pilih file MP3 Anda untuk memutar secara lokal.",
+        fallbackBlob: (file) => `Tidak dapat memutar "${file || "MP3 ini"}".`,
+        fallbackFolder: (file, folder) => `Tidak dapat membuka "${file || "MP3"}" dari ${folder || "folder"}. Pilih file MP3 Anda sekali untuk memutar secara lokal.`,
+        relativeModeNote: "Pemutaran folder & file lokal · portabel",
+        localPickerNote: (count) => `Pemilih lokal aktif (${count} MP3)`,
+        tipRandom: "Putar Acak",
+        tipPrev: "Trek sebelumnya",
+        tipPlayPause: "Putar / Jeda",
+        tipNext: "Trek berikutnya",
+        tipRepeatOff: "Putar terus-menerus (kembali ke lagu pertama setelah folder terakhir)",
+        tipRepeatOneSong: "Ulangi lagu saat ini (R)",
+        tipSinglePlay: "Putar Sekali — putar sekali lalu berhenti (1)",
+        tipLocateActive: "Temukan trek aktif",
+        tipStop: "Hentikan pemutaran",
+        tipMute: "Bisukan volume",
+        tipUnmute: (pct) => `Bunyikan volume (${pct}%)`,
+        tipSortAsc: "Urutkan A-Z",
+        tipSortDesc: "Urutkan Z-A",
+        tipSortReset: "Urutan trek",
+        tipScrollTop: "Ke atas halaman",
+        tipScrollBottom: "Ke bawah halaman"
+      },
+      vi: {
+        docTitle: "AlbumJAM Trình Phát Web MP3",
+        landscapeMode: "Chế Độ Ngang",
+        portraitMode: "Chế Độ Dọc",
+        phoneOnlyTitle: "Hoạt động trên điện thoại thông minh",
+        lightMode: "Chế Độ Sáng",
+        darkMode: "Chế Độ Tối",
+        brandPrefix: "AlbumJAM",
+        brandSuffix: "Trình Phát Web MP3",
+        subtitle: "Phát MP3 từ thư mục cục bộ của bạn",
+        nowPlaying: "Đang Phát",
+        localLibraryTitle: "Thư Viện MP3 Cục Bộ",
+        noFolderLoaded: "Chưa tải thư mục nào",
+        selectTrackToStart: "Chọn MP3 hoặc tải thư mục để bắt đầu",
+        clickTrackToPlay: "Nhấp vào một bài bên dưới để phát",
+        folderNoTracks: "Dùng Chọn MP3 hoặc Tải Thư Mục ở trên để thêm bài hát",
+        emptyLibraryHint: "Chưa có tệp MP3 nào được tải. Nhấp vào Chọn MP3 hoặc Tải Thư Mục ở trên để phát nhạc từ thiết bị của bạn.",
+        noTrackSelected: "Chưa chọn bài nào",
+        searchPlaceholder: "Lọc bài trong thư mục đang mở...",
+        clearBtn: "Xóa",
+        selectMp3s: "Chọn MP3",
+        loadFolder: "Tải Thư Mục",
+        playlist: "Danh Sách Phát",
+        trackOne: "bài",
+        trackMany: "bài",
+        noMatchingTracks: (q) => `Không có bài nào khớp với "${q}".`,
+        noTracksInFolder: (folder) => `Chưa có bài MP3 nào được liệt kê trong ${folder}.`,
+        fallbackBlocked: "Đường dẫn thư mục trực tiếp bị chặn hoặc không tìm thấy. Hãy chọn tệp MP3 để phát cục bộ.",
+        fallbackBlob: (file) => `Không thể phát "${file || "MP3 này"}".`,
+        fallbackFolder: (file, folder) => `Không thể mở "${file || "MP3"}" từ ${folder || "thư mục"}. Chọn tệp MP3 một lần để phát cục bộ.`,
+        relativeModeNote: "Phát thư mục & tệp cục bộ · linh hoạt",
+        localPickerNote: (count) => `Bộ chọn cục bộ đang bật (${count} MP3)`,
+        tipRandom: "Phát Ngẫu Nhiên",
+        tipPrev: "Bài trước",
+        tipPlayPause: "Phát / Tạm dừng",
+        tipNext: "Bài tiếp theo",
+        tipRepeatOff: "Phát liên tục (quay lại bài đầu sau thư mục cuối)",
+        tipRepeatOneSong: "Lặp lại bài hiện tại (R)",
+        tipSinglePlay: "Phát Một Lần — phát xong rồi dừng (1)",
+        tipLocateActive: "Tìm bài đang phát",
+        tipStop: "Dừng phát",
+        tipMute: "Tắt tiếng",
+        tipUnmute: (pct) => `Bật tiếng (${pct}%)`,
+        tipSortAsc: "Sắp xếp A-Z",
+        tipSortDesc: "Sắp xếp Z-A",
+        tipSortReset: "Thứ tự bài",
+        tipScrollTop: "Lên đầu trang",
+        tipScrollBottom: "Xuống cuối trang"
+      }
+    };
+
+    const PALETTES = [
+      { id: "emerald", label: "Emerald", color: "#10b981" },
+      { id: "ocean", label: "Ocean", color: "#00b8ff" },
+      { id: "sunset", label: "Sunset", color: "#f97316" },
+      { id: "lavender", label: "Lavender", color: "#8b5cf6" },
+      { id: "noir-gold", label: "Noir Gold", color: "#eab308" },
+      { id: "rose", label: "Rose", color: "#f43f5e" }
+    ];
+
+    const ALBUMS = [];
+
+    const audio = document.getElementById("audio");
+    const landscapeStage = document.getElementById("landscapeStage");
+    const miniDock = document.getElementById("miniDock");
+    const faviconLink = document.getElementById("faviconLink");
+    const appleIconLink = document.getElementById("appleIconLink");
+    const headerLogo = document.getElementById("headerLogo");
+    const coverLogo = document.getElementById("coverLogo");
+    const eqBars = document.getElementById("eqBars");
+
+    const langDropdown = document.getElementById("langDropdown");
+    const langTrigger = document.getElementById("langTrigger");
+    const langMenu = document.getElementById("langMenu");
+    const langLabel = document.getElementById("langLabel");
+
+    const paletteDropdown = document.getElementById("paletteDropdown");
+    const paletteTrigger = document.getElementById("paletteTrigger");
+    const paletteMenu = document.getElementById("paletteMenu");
+    const paletteLabel = document.getElementById("paletteLabel");
+    const themeBtn = document.getElementById("themeBtn");
+    const themeIcon = document.getElementById("themeIcon");
+    const themeLabel = document.getElementById("themeLabel");
+    const modeToggleBtn = document.getElementById("modeToggleBtn");
+
+    const brandTitle = document.getElementById("brandTitle");
+    const brandSubtitle = document.getElementById("brandSubtitle");
+    const nowPlayingLabel = document.getElementById("nowPlayingLabel");
+    const miniKicker = document.getElementById("miniKicker");
+    const topSelectMp3sBtn = document.getElementById("topSelectMp3sBtn");
+    const topLoadFolderBtn = document.getElementById("topLoadFolderBtn");
+    const selectMp3sAction = document.getElementById("selectMp3sAction");
+    const loadFolderAction = document.getElementById("loadFolderAction");
+    const bannerSelectMp3sBtn = document.getElementById("bannerSelectMp3sBtn");
+    const playlistHeading = document.getElementById("playlistHeading");
+
+    const albumTabs = document.getElementById("albumTabs");
+    const playlistStats = document.getElementById("playlistStats");
+    const activeAlbumTitle = document.getElementById("activeAlbumTitle");
+    const activeAlbumPath = document.getElementById("activeAlbumPath");
+    const trackList = document.getElementById("trackList");
+    const searchInput = document.getElementById("searchInput");
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
+
+    const nowAlbum = document.getElementById("nowAlbum");
+    const nowTitleWrap = document.getElementById("nowTitleWrap");
+    const nowTitleTrack = document.getElementById("nowTitleTrack");
+    const nowTitle = document.getElementById("nowTitle");
+    const nowTitleCopy = document.getElementById("nowTitleCopy");
+    const miniTitle = document.getElementById("miniTitle");
+    const scrub = document.getElementById("scrub");
+    const curTime = document.getElementById("curTime");
+    const durTime = document.getElementById("durTime");
+    const muteBtn = document.getElementById("muteBtn");
+    const volumeSlider = document.getElementById("volumeSlider");
+    const volLabel = document.getElementById("volLabel");
+
+    const playBtn = document.getElementById("playBtn");
+    const miniPlayBtn = document.getElementById("miniPlayBtn");
+    const miniLocateBtn = document.getElementById("miniLocateBtn");
+    const scrollTopBtn = document.getElementById("scrollTopBtn");
+    const scrollBottomBtn = document.getElementById("scrollBottomBtn");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const randomBtn = document.getElementById("randomBtn");
+    const repeatBtn = document.getElementById("repeatBtn");
+    const repeatBadge = document.getElementById("repeatBadge");
+    const scrollActiveBtn = document.getElementById("scrollActiveBtn");
+    const stopBtn = document.getElementById("stopBtn");
+
+    const sortAscBtn = document.getElementById("sortAscBtn");
+    const sortDescBtn = document.getElementById("sortDescBtn");
+    const sortResetBtn = document.getElementById("sortResetBtn");
+
+    const filesPicker = document.getElementById("filesPicker");
+    const folderPicker = document.getElementById("folderPicker");
+    const rotateWarningBanner = document.getElementById("rotateWarningBanner");
+    const rotateWarningMsg = document.getElementById("rotateWarningMsg");
+    const dismissRotateWarningBtn = document.getElementById("dismissRotateWarningBtn");
+    const fallbackBanner = document.getElementById("fallbackBanner");
+    const fallbackMsg = document.getElementById("fallbackMsg");
+    const modeNote = document.getElementById("modeNote");
+
+    let currentLang = "en";
+    let currentTheme = "dark";
+    let currentPalette = "ocean";
+    let activeAlbumIdx = 0;
+    let activeTrackIdx = -1;
+    let playingAlbumIdx = -1;
+    let isPlayingState = false;
+    let randomPlayOn = false;
+    let repeatMode = "off";
+    let sortMode = "default";
+    let usingBlob = false;
+    let isMuted = false;
+    let savedVolume = 1;
+    let lastPickedCount = 0;
+    let lastFallbackKind = null;
+    let lastFallbackFile = "";
+    let lastFallbackFolder = "";
+    let marqueeRaf = 0;
+    let marqueeLastTs = 0;
+    let marqueeOffsetPx = 0;
+    let marqueeLoopDist = 0;
+    let marqueeDir = -1;
+    let marqueePaused = false;
+    let lastTitleWrapWidth = 0;
+    let isScrubbing = false;
+    let pendingSeekTime = null;
+
+    const pickedMap = new Map();
+
+    function t(key, ...args) {
+      const pack = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
+      const val = pack[key] !== undefined ? pack[key] : TRANSLATIONS.en[key];
+      return typeof val === "function" ? val(...args) : val;
+    }
+
+    function setDisplayTitle(text) {
+      nowTitle.textContent = text;
+      nowTitleCopy.textContent = text;
+      updateTitleMarquee();
+    }
+
+    function stopTitleMarquee() {
+      if (marqueeRaf) {
+        cancelAnimationFrame(marqueeRaf);
+        marqueeRaf = 0;
+      }
+      marqueeLastTs = 0;
+      marqueeOffsetPx = 0;
+      marqueeLoopDist = 0;
+      nowTitleTrack.classList.remove("scrolling");
+      nowTitleTrack.style.removeProperty("--marquee-gap");
+      nowTitleTrack.style.transform = "translate3d(0, 0, 0)";
+    }
+
+    function stepTitleMarquee(ts) {
+      if (!isPlayingState || activeTrackIdx < 0 || marqueeLoopDist <= 0) {
+        stopTitleMarquee();
+        return;
+      }
+      if (!marqueeLastTs) {
+        marqueeLastTs = ts;
+      }
+      const dt = Math.min(0.1, Math.max(0, (ts - marqueeLastTs) / 1000));
+      marqueeLastTs = ts;
+
+      if (!marqueePaused) {
+        const speedPxPerSec = 42;
+        marqueeOffsetPx += speedPxPerSec * dt;
+        if (marqueeOffsetPx >= marqueeLoopDist) {
+          marqueeOffsetPx %= marqueeLoopDist;
+        }
+        const x = marqueeDir * marqueeOffsetPx;
+        nowTitleTrack.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
+      }
+      marqueeRaf = requestAnimationFrame(stepTitleMarquee);
+    }
+
+    function updateTitleMarquee(preserveOffset = false) {
+      if (marqueeRaf) {
+        cancelAnimationFrame(marqueeRaf);
+        marqueeRaf = 0;
+      }
+      marqueeLastTs = 0;
+
+      if (!isPlayingState || activeTrackIdx < 0) {
+        stopTitleMarquee();
+        return;
+      }
+
+      const wrapW = nowTitleWrap.getBoundingClientRect().width;
+      const singleW = nowTitle.getBoundingClientRect().width;
+      if (wrapW <= 0 || singleW <= 0) {
+        stopTitleMarquee();
+        return;
+      }
+
+      lastTitleWrapWidth = Math.round(wrapW);
+      const gapPx = Math.max(48, Math.round(wrapW - singleW + 48));
+      const loopDist = singleW + gapPx;
+      const isRtl = getComputedStyle(nowTitleWrap).direction === "rtl";
+
+      marqueeDir = isRtl ? 1 : -1;
+      marqueeLoopDist = loopDist;
+      if (preserveOffset && marqueeOffsetPx > 0) {
+        marqueeOffsetPx %= loopDist;
+      } else {
+        marqueeOffsetPx = 0;
+      }
+
+      nowTitleTrack.style.setProperty("--marquee-gap", `${gapPx}px`);
+      nowTitleTrack.classList.add("scrolling");
+      const startX = marqueeDir * marqueeOffsetPx;
+      nowTitleTrack.style.transform = `translate3d(${startX.toFixed(2)}px, 0, 0)`;
+      marqueeRaf = requestAnimationFrame(stepTitleMarquee);
+    }
+
+    function createEmbeddedIconDataUrl(labelText, ringColor, accentColor) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+        <defs>
+          <radialGradient id="g" cx="50%" cy="45%" r="60%">
+            <stop offset="0%" stop-color="${accentColor}" stop-opacity="0.35"/>
+            <stop offset="100%" stop-color="#06101a" stop-opacity="1"/>
+          </radialGradient>
+        </defs>
+        <circle cx="64" cy="64" r="60" fill="url(#g)" stroke="${ringColor}" stroke-width="5"/>
+        <circle cx="64" cy="64" r="46" fill="none" stroke="${accentColor}" stroke-width="2.5" stroke-dasharray="14 6"/>
+        <polygon points="48,40 88,64 48,88" fill="#ffffff" stroke="${accentColor}" stroke-width="2"/>
+        <text x="64" y="112" text-anchor="middle" fill="#e2f1ff" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">${labelText}</text>
+      </svg>`;
+      return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+    }
+
+    const fallbackLogoUrl = createEmbeddedIconDataUrl("AJ", "#38d0ff", "#00b8ff");
+    const fallbackFaviconUrl = createEmbeddedIconDataUrl("AJ", "#00b8ff", "#38d0ff");
+
+    function bindBrandAssets() {
+      faviconLink.href = fallbackFaviconUrl;
+      appleIconLink.href = fallbackFaviconUrl;
+      headerLogo.src = fallbackLogoUrl;
+      coverLogo.src = fallbackFaviconUrl;
+
+      const tryUpgrade = (imgEl, targetUrl, fallbackUrl) => {
+        const probe = new Image();
+        probe.onload = () => { imgEl.src = targetUrl; };
+        probe.onerror = () => { imgEl.src = fallbackUrl; };
+        probe.src = targetUrl;
+      };
+
+      tryUpgrade(headerLogo, LOGO_FILE, fallbackLogoUrl);
+      tryUpgrade(coverLogo, FAVICON_FILE, fallbackFaviconUrl);
+
+      const iconProbe = new Image();
+      iconProbe.onload = () => {
+        faviconLink.href = FAVICON_FILE;
+        appleIconLink.href = FAVICON_FILE;
+      };
+      iconProbe.src = FAVICON_FILE;
+    }
+
+    function renderLangMenu() {
+      langMenu.innerHTML = "";
+      LANGUAGES.forEach((l) => {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "dropdown-item" + (l.code === currentLang ? " selected" : "");
+        item.innerHTML = `
+          <span class="item-left">
+            <span>${l.name}</span>
+          </span>
+          <span style="display:inline-flex;align-items:center;gap:0.45rem;">
+            <span class="native-label">${l.native}</span>
+            <span class="check">${l.code === currentLang ? "✓" : ""}</span>
+          </span>
+        `;
+        item.onclick = () => {
+          currentLang = l.code;
+          applyLanguage();
+          langDropdown.classList.remove("open");
+          langTrigger.setAttribute("aria-expanded", "false");
+        };
+        langMenu.appendChild(item);
+      });
+    }
+
+    function applyLanguage() {
+      const langObj = LANGUAGES.find((l) => l.code === currentLang) || LANGUAGES[0];
+      document.documentElement.lang = langObj.code;
+      document.documentElement.dir = langObj.dir;
+      document.body.setAttribute("data-lang", langObj.code);
+      document.title = t("docTitle");
+      langLabel.textContent = langObj.name;
+
+      brandTitle.innerHTML = `<span>${t("brandPrefix")}</span> ${t("brandSuffix")}`;
+      brandSubtitle.textContent = t("subtitle");
+      nowPlayingLabel.textContent = t("nowPlaying");
+      miniKicker.textContent = t("nowPlaying");
+      playlistHeading.textContent = t("playlist");
+
+      searchInput.placeholder = t("searchPlaceholder");
+      searchInput.setAttribute("aria-label", t("searchPlaceholder"));
+      clearSearchBtn.textContent = t("clearBtn");
+
+      selectMp3sAction.textContent = t("selectMp3s");
+      loadFolderAction.textContent = t("loadFolder");
+      bannerSelectMp3sBtn.textContent = t("selectMp3s");
+      topSelectMp3sBtn.title = t("selectMp3s");
+      topLoadFolderBtn.title = t("loadFolder");
+
+      randomBtn.title = t("tipRandom");
+      prevBtn.title = t("tipPrev");
+      playBtn.title = t("tipPlayPause");
+      miniPlayBtn.title = t("tipPlayPause");
+      nextBtn.title = t("tipNext");
+      scrollActiveBtn.title = t("tipLocateActive");
+      miniLocateBtn.title = t("tipLocateActive");
+      miniLocateBtn.setAttribute("aria-label", t("tipLocateActive"));
+      stopBtn.title = t("tipStop");
+      sortAscBtn.title = t("tipSortAsc");
+      sortDescBtn.title = t("tipSortDesc");
+      sortResetBtn.title = t("tipSortReset");
+      scrollTopBtn.title = t("tipScrollTop");
+      scrollTopBtn.setAttribute("aria-label", t("tipScrollTop"));
+      scrollBottomBtn.title = t("tipScrollBottom");
+      scrollBottomBtn.setAttribute("aria-label", t("tipScrollBottom"));
+
+      if (lastPickedCount > 0) {
+        modeNote.textContent = t("localPickerNote", lastPickedCount);
+      } else {
+        modeNote.textContent = t("relativeModeNote");
+      }
+
+      rotateWarningMsg.textContent = t("rotateWarning");
+      dismissRotateWarningBtn.textContent = t("rotateWarningDismiss");
+
+      if (lastFallbackKind === "blob") {
+        fallbackMsg.textContent = t("fallbackBlob", lastFallbackFile);
+      } else if (lastFallbackKind === "folder") {
+        fallbackMsg.textContent = t("fallbackFolder", lastFallbackFile, lastFallbackFolder);
+      } else {
+        fallbackMsg.textContent = t("fallbackBlocked");
+      }
+
+      const album = ALBUMS[activeAlbumIdx];
+      if (!album) {
+        nowAlbum.textContent = t("localLibraryTitle");
+        activeAlbumTitle.textContent = t("localLibraryTitle");
+        activeAlbumPath.textContent = t("noFolderLoaded");
+        setDisplayTitle(t("selectTrackToStart"));
+        miniTitle.textContent = t("noTrackSelected");
+      } else if (activeTrackIdx < 0) {
+        nowAlbum.textContent = album.title;
+        setDisplayTitle(album.tracks.length ? t("clickTrackToPlay") : t("folderNoTracks"));
+        miniTitle.textContent = album.shortTitle || album.title;
+      }
+
+      applyAppearance();
+      syncVolumeUI();
+      syncRepeatUI();
+      syncPhoneModeBtn();
+      renderAlbums();
+      renderTracks();
+      renderLangMenu();
+      updateTitleMarquee();
+    }
+
+    langTrigger.onclick = (e) => {
+      e.stopPropagation();
+      paletteDropdown.classList.remove("open");
+      paletteTrigger.setAttribute("aria-expanded", "false");
+      const next = !langDropdown.classList.contains("open");
+      langDropdown.classList.toggle("open", next);
+      langTrigger.setAttribute("aria-expanded", String(next));
+    };
+
+    function applyAppearance() {
+      document.body.setAttribute("data-theme", currentTheme);
+      document.body.setAttribute("data-palette", currentPalette);
+
+      const pal = PALETTES.find((p) => p.id === currentPalette) || PALETTES[1];
+      paletteLabel.textContent = pal.label;
+
+      if (currentTheme === "dark") {
+        themeIcon.textContent = "☀";
+        themeLabel.textContent = t("lightMode");
+      } else {
+        themeIcon.textContent = "🌙";
+        themeLabel.textContent = t("darkMode");
+      }
+      renderPaletteMenu();
+    }
+
+    function renderPaletteMenu() {
+      paletteMenu.innerHTML = "";
+      PALETTES.forEach((p) => {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "dropdown-item" + (p.id === currentPalette ? " selected" : "");
+        item.innerHTML = `
+          <span class="item-left">
+            <span class="item-swatch" style="background:${p.color}"></span>
+            <span>${p.label}</span>
+          </span>
+          <span class="check">${p.id === currentPalette ? "✓" : ""}</span>
+        `;
+        item.onclick = () => {
+          currentPalette = p.id;
+          applyAppearance();
+          paletteDropdown.classList.remove("open");
+          paletteTrigger.setAttribute("aria-expanded", "false");
+        };
+        paletteMenu.appendChild(item);
+      });
+    }
+
+    paletteTrigger.onclick = (e) => {
+      e.stopPropagation();
+      langDropdown.classList.remove("open");
+      langTrigger.setAttribute("aria-expanded", "false");
+      const next = !paletteDropdown.classList.contains("open");
+      paletteDropdown.classList.toggle("open", next);
+      paletteTrigger.setAttribute("aria-expanded", String(next));
+    };
+
+    document.addEventListener("click", (e) => {
+      paletteDropdown.classList.remove("open");
+      paletteTrigger.setAttribute("aria-expanded", "false");
+      langDropdown.classList.remove("open");
+      langTrigger.setAttribute("aria-expanded", "false");
+      if (pendingAutoPlaySeq && pendingAutoPlaySeq === playbackSeq && audio.paused && audio.src) {
+        const target = e.target;
+        if (!target || (!target.closest("#playBtn") && !target.closest("#miniPlayBtn") && !target.closest("#nextBtn") && !target.closest("#prevBtn"))) {
+          triggerAudioPlay(playbackSeq);
+        }
+      }
+    });
+
+    themeBtn.onclick = () => {
+      currentTheme = currentTheme === "dark" ? "light" : "dark";
+      applyAppearance();
+    };
+
+    function syncVolumeUI() {
+      const effectiveVol = isMuted ? 0 : Number(volumeSlider.value);
+      audio.volume = effectiveVol;
+      volumeSlider.value = String(effectiveVol);
+      volLabel.textContent = `${Math.round(effectiveVol * 100)}%`;
+      muteBtn.classList.toggle("muted", isMuted);
+      muteBtn.setAttribute("aria-pressed", String(isMuted));
+      muteBtn.innerHTML = isMuted ? MUTED_SVG : VOLUME_SVG;
+      const pct = Math.round(savedVolume * 100);
+      muteBtn.title = isMuted ? t("tipUnmute", pct) : t("tipMute");
+      muteBtn.setAttribute("aria-label", muteBtn.title);
+    }
+
+    muteBtn.onclick = () => {
+      if (!isMuted) {
+        const currentVal = Number(volumeSlider.value);
+        savedVolume = currentVal > 0 ? currentVal : (savedVolume > 0 ? savedVolume : 1);
+        isMuted = true;
+        volumeSlider.value = "0";
+      } else {
+        const restoreVal = savedVolume > 0 ? savedVolume : 1;
+        isMuted = false;
+        volumeSlider.value = String(restoreVal);
+      }
+      syncVolumeUI();
+    };
+
+    scrollTopBtn.onclick = () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    scrollBottomBtn.onclick = () => {
+      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" });
+    };
+
+    function syncRepeatUI() {
+      repeatBtn.setAttribute("data-repeat", repeatMode);
+      repeatBtn.classList.toggle("active", repeatMode !== "off");
+      if (repeatMode === "repeat") {
+        repeatBadge.textContent = "R";
+        repeatBtn.title = t("tipRepeatOneSong");
+      } else if (repeatMode === "single") {
+        repeatBadge.textContent = "1";
+        repeatBtn.title = t("tipSinglePlay");
+      } else {
+        repeatBtn.title = t("tipRepeatOff");
+      }
+    }
+
+    repeatBtn.onclick = () => {
+      repeatMode = repeatMode === "off" ? "repeat" : repeatMode === "repeat" ? "single" : "off";
+      syncRepeatUI();
+    };
+
+    function isPhone() {
+      const ua = /Android|iPhone|iPod|Windows Phone|Mobile/i.test(navigator.userAgent || "");
+      const coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+      const portraitNarrow = window.innerWidth > 0 && window.innerWidth <= 900;
+      return ua || (coarse && portraitNarrow);
+    }
+
+    function syncFloatingBoxState() {
+      if (miniDock) {
+        miniDock.style.display = "flex";
+      }
+    }
+
+    const landscapeMq = window.matchMedia ? window.matchMedia("(orientation: landscape)") : null;
+
+    function isViewportLandscape() {
+      return landscapeMq ? landscapeMq.matches : window.innerWidth > window.innerHeight;
+    }
+
+    function showRotateWarning() {
+      rotateWarningMsg.textContent = t("rotateWarning");
+      rotateWarningBanner.classList.add("show");
+    }
+
+    function hideRotateWarning() {
+      rotateWarningBanner.classList.remove("show");
+    }
+
+    dismissRotateWarningBtn.onclick = hideRotateWarning;
+
+    function syncPhoneModeBtn() {
+      const phone = isPhone();
+      const isLandscape = isViewportLandscape();
+      modeToggleBtn.disabled = !phone;
+      modeToggleBtn.textContent = isLandscape ? t("portraitMode") : t("landscapeMode");
+      modeToggleBtn.title = phone ? modeToggleBtn.textContent : t("phoneOnlyTitle");
+      modeToggleBtn.classList.toggle("active", phone && isLandscape);
+      if (isLandscape) hideRotateWarning();
+      syncFloatingBoxState();
+    }
+
+    async function requestLandscapeMode() {
+      if (isViewportLandscape()) {
+        hideRotateWarning();
+        return;
+      }
+
+      try {
+        if (screen.orientation && screen.orientation.lock) {
+          await screen.orientation.lock("landscape");
+          hideRotateWarning();
+          syncPhoneModeBtn();
+          return;
+        }
+      } catch {
+        try {
+          if (!document.fullscreenElement && document.documentElement.requestFullscreen && screen.orientation && screen.orientation.lock) {
+            await document.documentElement.requestFullscreen();
+            await screen.orientation.lock("landscape");
+            hideRotateWarning();
+            syncPhoneModeBtn();
+            return;
+          }
+        } catch {
+          // Expected when browser blocks orientation.lock() or OS rotation prevents it
+        }
+      }
+
+      showRotateWarning();
+    }
+
+    async function requestPortraitMode() {
+      try {
+        if (screen.orientation && screen.orientation.unlock) {
+          screen.orientation.unlock();
+        }
+        if (document.fullscreenElement && document.exitFullscreen) {
+          await document.exitFullscreen();
+        }
+      } catch {
+        // Ignore if browser restricts unlock/fullscreen exit
+      }
+      syncPhoneModeBtn();
+    }
+
+    modeToggleBtn.onclick = () => {
+      if (!isPhone()) return;
+      if (isViewportLandscape()) {
+        requestPortraitMode();
+      } else {
+        requestLandscapeMode();
+      }
+    };
+
+    if (landscapeMq) {
+      const onOrientationChange = () => {
+        syncPhoneModeBtn();
+        updateTitleMarquee();
+      };
+      if (landscapeMq.addEventListener) {
+        landscapeMq.addEventListener("change", onOrientationChange);
+      } else if (landscapeMq.addListener) {
+        landscapeMq.addListener(onOrientationChange);
+      }
+    }
+
+    window.addEventListener("resize", () => {
+      syncPhoneModeBtn();
+      updateTitleMarquee();
+    });
+
+    if (nowTitleWrap) {
+      nowTitleWrap.addEventListener("pointerenter", (e) => {
+        if (e.pointerType === "mouse") marqueePaused = true;
+      });
+      nowTitleWrap.addEventListener("pointerleave", (e) => {
+        if (e.pointerType === "mouse") marqueePaused = false;
+      });
+    }
+
+    if (typeof ResizeObserver !== "undefined" && nowTitleWrap) {
+      const titleResizeObserver = new ResizeObserver(() => {
+        if (isPlayingState && activeTrackIdx >= 0) {
+          const nextW = Math.round(nowTitleWrap.getBoundingClientRect().width);
+          if (Math.abs(nextW - lastTitleWrapWidth) >= 2) {
+            updateTitleMarquee(true);
+          }
+        }
+      });
+      titleResizeObserver.observe(nowTitleWrap);
+    }
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (isPlayingState && activeTrackIdx >= 0) {
+          updateTitleMarquee(true);
+        }
+      });
+    }
+
+    function fmtTime(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return "0:00";
+      const s = Math.floor(sec);
+      return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    }
+
+    function parseTitle(filename, idx) {
+      const clean = filename.replace(/\.mp3$/i, "");
+      const parts = clean.split(" - ");
+      if (parts.length >= 2) return parts.slice(1).join(" - ").trim();
+      return clean.replace(/^\d+[-_\s]*/, "").trim() || `Track ${idx + 1}`;
+    }
+
+    function getPickedUrl(albumId, filename) {
+      const key = filename.toLowerCase();
+      return pickedMap.get(`${albumId}/${key}`) || pickedMap.get(key) || null;
+    }
+
+    function resolveAudioSource(album, track) {
+      if (track.blobUrl) return { src: track.blobUrl, blob: true };
+      const picked = getPickedUrl(album.id, track.file);
+      if (picked) return { src: picked, blob: true };
+      const folder = album.folder.replace(/\\/g, "/").replace(/\/+$/, "");
+      return { src: `${folder}/${encodeURIComponent(track.file)}`, blob: false };
+    }
+
+    function ingestFiles(fileList) {
+      const files = Array.from(fileList || []).filter((f) => /\.mp3$/i.test(f.name));
+      if (!files.length) return;
+
+      const folderGroups = new Map();
+      const looseFiles = [];
+
+      files.forEach((file) => {
+        const url = URL.createObjectURL(file);
+        const rel = (file.webkitRelativePath || "").replace(/\\/g, "/");
+        const key = file.name.toLowerCase();
+
+        if (rel.includes("/")) {
+          const parts = rel.split("/").filter(Boolean);
+          const folderName = parts.length >= 2 ? parts[parts.length - 2] : parts[0];
+          const folderPath = "./" + parts.slice(0, -1).join("/");
+          const groupKey = folderPath.toLowerCase();
+          pickedMap.set(`${groupKey}/${key}`, url);
+
+          if (!folderGroups.has(groupKey)) {
+            folderGroups.set(groupKey, {
+              id: groupKey,
+              folder: folderPath,
+              title: folderName,
+              shortTitle: folderName,
+              tracks: []
+            });
+          }
+          folderGroups.get(groupKey).tracks.push({ file: file.name, blobUrl: url });
+        } else {
+          pickedMap.set(key, url);
+          looseFiles.push({ file: file.name, blobUrl: url });
+        }
+      });
+
+      let targetAlbumIdx = -1;
+      let targetTrackIdx = 0;
+
+      if (folderGroups.size > 0) {
+        const sortedGroups = Array.from(folderGroups.values()).sort((a, b) =>
+          a.title.localeCompare(b.title, undefined, { numeric: true })
+        );
+        sortedGroups.forEach((group) => {
+          group.tracks.sort((a, b) => a.file.localeCompare(b.file, undefined, { numeric: true }));
+          const existingIdx = ALBUMS.findIndex((a) => a.id === group.id);
+          if (existingIdx >= 0) {
+            ALBUMS[existingIdx] = group;
+            if (targetAlbumIdx < 0) targetAlbumIdx = existingIdx;
+          } else {
+            ALBUMS.push(group);
+            if (targetAlbumIdx < 0) targetAlbumIdx = ALBUMS.length - 1;
+          }
+        });
+      }
+
+      if (looseFiles.length > 0) {
+        const sortedLoose = looseFiles.sort((a, b) => a.file.localeCompare(b.file, undefined, { numeric: true }));
+        const existingIdx = ALBUMS.findIndex((a) => a.id === "picked");
+        const bucket = {
+          id: "picked",
+          folder: "./selected-mp3s",
+          title: "Selected MP3s",
+          shortTitle: "Selected MP3s",
+          tracks: sortedLoose
+        };
+        if (existingIdx >= 0) {
+          ALBUMS[existingIdx] = bucket;
+          if (targetAlbumIdx < 0) targetAlbumIdx = existingIdx;
+        } else {
+          ALBUMS.push(bucket);
+          if (targetAlbumIdx < 0) targetAlbumIdx = ALBUMS.length - 1;
+        }
+      }
+
+      lastPickedCount = files.length;
+      lastFallbackKind = null;
+      fallbackBanner.classList.remove("show");
+      modeNote.textContent = t("localPickerNote", lastPickedCount);
+      renderAlbums();
+      renderTracks();
+
+      if (targetAlbumIdx >= 0 && ALBUMS[targetAlbumIdx] && ALBUMS[targetAlbumIdx].tracks.length > 0) {
+        selectTrack(targetAlbumIdx, targetTrackIdx, true);
+      }
+    }
+
+    filesPicker.addEventListener("change", (e) => {
+      ingestFiles(e.target.files);
+      e.target.value = "";
+    });
+    folderPicker.addEventListener("change", (e) => {
+      ingestFiles(e.target.files);
+      e.target.value = "";
+    });
+
+    function renderAlbums() {
+      const totalTracks = ALBUMS.reduce((sum, a) => sum + a.tracks.length, 0);
+      const unit = totalTracks === 1 ? t("trackOne") : t("trackMany");
+      playlistStats.textContent = `(${totalTracks} ${unit})`;
+      albumTabs.innerHTML = "";
+      ALBUMS.forEach((album, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "album-pill" + (idx === activeAlbumIdx ? " active" : "");
+        const label = album.shortTitle || album.title;
+        btn.textContent = `${label} (${album.tracks.length})`;
+        btn.onclick = () => openAlbum(idx, false);
+        albumTabs.appendChild(btn);
+      });
+    }
+
+    function renderTracks() {
+      const album = ALBUMS[activeAlbumIdx];
+      if (!album) {
+        activeAlbumTitle.textContent = t("localLibraryTitle");
+        activeAlbumPath.textContent = t("noFolderLoaded");
+        trackList.innerHTML = `<div class="empty-msg">${t("emptyLibraryHint")}</div>`;
+        return;
+      }
+
+      activeAlbumTitle.textContent = album.title;
+      activeAlbumPath.textContent = album.folder.replace(/\//g, "\\");
+      trackList.innerHTML = "";
+
+      const q = (searchInput.value || "").trim().toLowerCase();
+      const entries = album.tracks
+        .map((track, idx) => ({ track, idx, title: track.title || parseTitle(track.file, idx) }))
+        .filter((item) => !q || item.title.toLowerCase().includes(q) || item.track.file.toLowerCase().includes(q));
+
+      if (sortMode === "asc") {
+        entries.sort((a, b) => a.title.localeCompare(b.title));
+      } else if (sortMode === "desc") {
+        entries.sort((a, b) => b.title.localeCompare(a.title));
+      }
+
+      if (!entries.length) {
+        trackList.innerHTML = `<div class="empty-msg">${
+          q
+            ? t("noMatchingTracks", searchInput.value)
+            : t("noTracksInFolder", album.folder.replace(/\//g, "\\"))
+        }</div>`;
+        return;
+      }
+
+      entries.forEach(({ track, idx, title }) => {
+        const row = document.createElement("button");
+        row.type = "button";
+        row.dataset.trackIdx = String(idx);
+        const isCurrentPlayingRow = idx === activeTrackIdx && activeAlbumIdx === playingAlbumIdx;
+        row.className = "track-row" + (isCurrentPlayingRow ? " active" : "");
+        row.innerHTML = `
+          <span class="track-idx">${String(idx + 1).padStart(2, "0")}</span>
+          <span style="min-width:0;">
+            <div class="track-title">${title}</div>
+            <div class="track-sub">${track.file}</div>
+          </span>
+          <span class="track-tag">MP3</span>
+        `;
+        row.onclick = () => selectTrack(activeAlbumIdx, idx, true);
+        trackList.appendChild(row);
+      });
+    }
+
+    function setSort(mode) {
+      sortMode = mode;
+      sortAscBtn.classList.toggle("active", mode === "asc");
+      sortDescBtn.classList.toggle("active", mode === "desc");
+      sortResetBtn.classList.toggle("active", mode === "default");
+      renderTracks();
+    }
+
+    sortAscBtn.onclick = () => setSort("asc");
+    sortDescBtn.onclick = () => setSort("desc");
+    sortResetBtn.onclick = () => setSort("default");
+
+    function pickRandomTrackIndex(len, currentIdx) {
+      if (len <= 1) return 0;
+      let next = Math.floor(Math.random() * len);
+      if (next === currentIdx) next = (next + 1) % len;
+      return next;
+    }
+
+    function findNextPlayableAlbumIdx(fromIdx) {
+      for (let i = fromIdx + 1; i < ALBUMS.length; i++) {
+        if (ALBUMS[i].tracks.length > 0) return i;
+      }
+      return -1;
+    }
+
+    function findFirstPlayableAlbumIdx() {
+      return ALBUMS.findIndex((a) => a.tracks.length > 0);
+    }
+
+    function openAlbum(idx, autoplay) {
+      if (!ALBUMS.length) {
+        activeAlbumIdx = 0;
+        activeTrackIdx = -1;
+        playingAlbumIdx = -1;
+        renderAlbums();
+        renderTracks();
+        nowAlbum.textContent = t("localLibraryTitle");
+        setDisplayTitle(t("selectTrackToStart"));
+        miniTitle.textContent = t("noTrackSelected");
+        setPlayingUI(false);
+        return;
+      }
+
+      const targetIdx = ((idx % ALBUMS.length) + ALBUMS.length) % ALBUMS.length;
+      const sameAlbum = targetIdx === activeAlbumIdx;
+      activeAlbumIdx = targetIdx;
+      lastFallbackKind = null;
+      fallbackBanner.classList.remove("show");
+      renderAlbums();
+      renderTracks();
+
+      const album = ALBUMS[activeAlbumIdx];
+      activeAlbumTitle.textContent = album.title;
+      activeAlbumPath.textContent = album.folder.replace(/\//g, "\\");
+
+      if (autoplay && album.tracks.length) {
+        const startIdx = randomPlayOn ? Math.floor(Math.random() * album.tracks.length) : 0;
+        selectTrack(activeAlbumIdx, startIdx, true);
+        return;
+      }
+
+      const hasCurrentPlayback = activeTrackIdx >= 0 && Boolean(audio.src || currentTrackSrc);
+      if (hasCurrentPlayback) {
+        if (!sameAlbum) {
+          renderTracks();
+        }
+        return;
+      }
+
+      activeTrackIdx = -1;
+      nowAlbum.textContent = album.title;
+      playbackSeq++;
+      pendingAutoPlaySeq = 0;
+      audio.pause();
+      audio.removeAttribute("src");
+      audio.load();
+      setDisplayTitle(album.tracks.length ? t("clickTrackToPlay") : t("folderNoTracks"));
+      miniTitle.textContent = album.shortTitle || album.title;
+      pendingSeekTime = null;
+      isScrubbing = false;
+      scrub.value = 0;
+      curTime.textContent = "0:00";
+      durTime.textContent = "--:--";
+      setPlayingUI(false);
+    }
+
+    let playbackSeq = 0;
+    let pendingAutoPlaySeq = 0;
+    let stallTimer = 0;
+    let stallRetries = 0;
+    let currentTrackSrc = "";
+
+    function clearStallTimer() {
+      if (stallTimer) {
+        clearTimeout(stallTimer);
+        stallTimer = 0;
+      }
+    }
+
+    function armStallWatchdog(seq) {
+      clearStallTimer();
+      if (!pendingAutoPlaySeq || pendingAutoPlaySeq !== seq || !currentTrackSrc) return;
+      stallTimer = setTimeout(() => {
+        if (seq !== playbackSeq || pendingAutoPlaySeq !== seq) return;
+        if (!audio.paused && audio.currentTime > 0) return;
+        if (stallRetries < 2) {
+          stallRetries++;
+          try {
+            audio.pause();
+            audio.removeAttribute("src");
+            audio.load();
+            audio.src = currentTrackSrc;
+            audio.load();
+          } catch {}
+          triggerAudioPlay(seq);
+          armStallWatchdog(seq);
+        } else {
+          pendingAutoPlaySeq = 0;
+          setPlayingUI(false);
+        }
+      }, 3200);
+    }
+
+    function triggerAudioPlay(seq) {
+      if (seq !== playbackSeq) return;
+      syncVolumeUI();
+      try {
+        const p = audio.play();
+        if (p && typeof p.then === "function") {
+          p.then(() => {
+            if (seq === playbackSeq) {
+              pendingAutoPlaySeq = 0;
+              stallRetries = 0;
+              clearStallTimer();
+              setPlayingUI(true);
+            }
+          }).catch((err) => {
+            if (seq !== playbackSeq) return;
+            if (err && err.name === "AbortError") return;
+            pendingAutoPlaySeq = seq;
+            setPlayingUI(false);
+            armStallWatchdog(seq);
+          });
+        }
+      } catch {
+        if (seq === playbackSeq) {
+          pendingAutoPlaySeq = seq;
+          setPlayingUI(false);
+          armStallWatchdog(seq);
+        }
+      }
+    }
+
+    function selectTrack(albumIdx, trackIdx, shouldPlay) {
+      const album = ALBUMS[albumIdx];
+      if (!album || !album.tracks.length) return;
+
+      clearStallTimer();
+      stallRetries = 0;
+      const seq = ++playbackSeq;
+      pendingAutoPlaySeq = shouldPlay ? seq : 0;
+
+      activeAlbumIdx = albumIdx;
+      playingAlbumIdx = albumIdx;
+      activeTrackIdx = ((trackIdx % album.tracks.length) + album.tracks.length) % album.tracks.length;
+
+      const track = album.tracks[activeTrackIdx];
+      const title = track.title || parseTitle(track.file, activeTrackIdx);
+      const resolved = resolveAudioSource(album, track);
+      usingBlob = resolved.blob;
+      currentTrackSrc = resolved.src;
+
+      lastFallbackKind = null;
+      fallbackBanner.classList.remove("show");
+      renderAlbums();
+      renderTracks();
+
+      nowAlbum.textContent = album.title;
+      setDisplayTitle(title);
+      miniTitle.textContent = title;
+
+      pendingSeekTime = null;
+      isScrubbing = false;
+      scrub.value = 0;
+      curTime.textContent = "0:00";
+      durTime.textContent = "--:--";
+
+      try {
+        audio.pause();
+        audio.removeAttribute("src");
+        audio.load();
+      } catch {}
+      audio.preload = "auto";
+      audio.src = resolved.src;
+      audio.load();
+      syncVolumeUI();
+
+      if (shouldPlay) {
+        setPlayingUI(true);
+        triggerAudioPlay(seq);
+        armStallWatchdog(seq);
+      } else {
+        setPlayingUI(false);
+      }
+    }
+
+    function setPlayingUI(playing) {
+      isPlayingState = playing;
+      const icon = playing ? PAUSE_SVG : PLAY_SVG;
+      playBtn.innerHTML = icon;
+      miniPlayBtn.innerHTML = icon;
+      eqBars.classList.toggle("playing", playing);
+      updateTitleMarquee();
+    }
+
+    function stopPlayerAtEnd() {
+      playbackSeq++;
+      pendingAutoPlaySeq = 0;
+      audio.pause();
+      audio.currentTime = 0;
+      scrub.value = 0;
+      curTime.textContent = "0:00";
+      setPlayingUI(false);
+    }
+
+    function togglePlay() {
+      const album = ALBUMS[activeAlbumIdx];
+      if (!album || !album.tracks.length) return;
+      if (activeTrackIdx === -1) {
+        const startIdx = randomPlayOn ? Math.floor(Math.random() * album.tracks.length) : 0;
+        selectTrack(activeAlbumIdx, startIdx, true);
+        return;
+      }
+      if (audio.paused) {
+        clearStallTimer();
+        stallRetries = 0;
+        const seq = ++playbackSeq;
+        pendingAutoPlaySeq = seq;
+        if (!audio.src && currentTrackSrc) {
+          audio.src = currentTrackSrc;
+          audio.load();
+        }
+        triggerAudioPlay(seq);
+        armStallWatchdog(seq);
+      } else {
+        clearStallTimer();
+        pendingAutoPlaySeq = 0;
+        audio.pause();
+      }
+    }
+
+    playBtn.onclick = togglePlay;
+    miniPlayBtn.onclick = togglePlay;
+
+    stopBtn.onclick = stopPlayerAtEnd;
+
+    function findActiveTrackRow() {
+      if (activeTrackIdx < 0) return null;
+      return (
+        trackList.querySelector(`.track-row[data-track-idx="${activeTrackIdx}"]`) ||
+        (activeAlbumIdx === playingAlbumIdx ? trackList.querySelector(".track-row.active") : null)
+      );
+    }
+
+    function locateActiveTrack() {
+      if (activeTrackIdx < 0) return;
+
+      const targetAlbumIdx =
+        playingAlbumIdx >= 0 && ALBUMS[playingAlbumIdx]
+          ? playingAlbumIdx
+          : ALBUMS[activeAlbumIdx]
+            ? activeAlbumIdx
+            : -1;
+
+      if (targetAlbumIdx < 0) return;
+
+      if (activeAlbumIdx !== targetAlbumIdx) {
+        activeAlbumIdx = targetAlbumIdx;
+      }
+
+      const album = ALBUMS[activeAlbumIdx];
+      activeAlbumTitle.textContent = album.title;
+      activeAlbumPath.textContent = album.folder.replace(/\//g, "\\");
+      renderAlbums();
+      renderTracks();
+
+      let el = findActiveTrackRow();
+      if (!el && searchInput.value.trim()) {
+        searchInput.value = "";
+        renderTracks();
+        el = findActiveTrackRow();
+      }
+      if (!el && sortMode !== "default") {
+        setSort("default");
+        el = findActiveTrackRow();
+      }
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+
+    scrollActiveBtn.onclick = locateActiveTrack;
+    miniLocateBtn.onclick = locateActiveTrack;
+
+    prevBtn.onclick = () => {
+      const album = ALBUMS[activeAlbumIdx];
+      if (!album || !album.tracks.length) return;
+      if (randomPlayOn) {
+        selectTrack(activeAlbumIdx, pickRandomTrackIndex(album.tracks.length, activeTrackIdx), true);
+      } else {
+        selectTrack(activeAlbumIdx, activeTrackIdx <= 0 ? album.tracks.length - 1 : activeTrackIdx - 1, true);
+      }
+    };
+
+    nextBtn.onclick = () => {
+      const album = ALBUMS[activeAlbumIdx];
+      if (!album || !album.tracks.length) return;
+      if (randomPlayOn) {
+        selectTrack(activeAlbumIdx, pickRandomTrackIndex(album.tracks.length, activeTrackIdx), true);
+      } else {
+        selectTrack(activeAlbumIdx, activeTrackIdx < 0 ? 0 : activeTrackIdx + 1, true);
+      }
+    };
+
+    randomBtn.onclick = () => {
+      randomPlayOn = !randomPlayOn;
+      randomBtn.classList.toggle("active", randomPlayOn);
+    };
+
+    searchInput.addEventListener("input", renderTracks);
+    clearSearchBtn.onclick = () => {
+      searchInput.value = "";
+      renderTracks();
+    };
+
+    function getSeekDuration() {
+      if (Number.isFinite(audio.duration) && audio.duration > 0) {
+        return audio.duration;
+      }
+      if (audio.seekable && audio.seekable.length > 0) {
+        const end = audio.seekable.end(audio.seekable.length - 1);
+        if (Number.isFinite(end) && end > 0) return end;
+      }
+      return 0;
+    }
+
+    function commitSeek(targetSec) {
+      const dur = getSeekDuration();
+      if (!Number.isFinite(targetSec) || dur <= 0) return;
+      const clamped = Math.max(0, Math.min(dur, targetSec));
+      pendingSeekTime = clamped;
+      scrub.max = dur;
+      scrub.value = clamped;
+      curTime.textContent = fmtTime(clamped);
+
+      if (audio.readyState >= 1) {
+        try {
+          if (typeof audio.fastSeek === "function" && isScrubbing) {
+            audio.fastSeek(clamped);
+          } else {
+            audio.currentTime = clamped;
+          }
+        } catch {
+          try {
+            audio.currentTime = clamped;
+          } catch {}
+        }
+      }
+    }
+
+    function valueFromTrackPoint(clientX) {
+      const rect = scrub.getBoundingClientRect();
+      const max = Number(scrub.max) || getSeekDuration();
+      if (!rect.width || max <= 0) return null;
+      const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+      const isRtl = getComputedStyle(scrub).direction === "rtl";
+      return (isRtl ? 1 - ratio : ratio) * max;
+    }
+
+    scrub.addEventListener("pointerdown", (e) => {
+      isScrubbing = true;
+      const tapped = valueFromTrackPoint(e.clientX);
+      if (tapped !== null) {
+        scrub.value = tapped;
+        curTime.textContent = fmtTime(tapped);
+      }
+    });
+
+    scrub.addEventListener("touchstart", (e) => {
+      isScrubbing = true;
+      const touch = e.touches && e.touches[0];
+      if (!touch) return;
+      const tapped = valueFromTrackPoint(touch.clientX);
+      if (tapped !== null) {
+        scrub.value = tapped;
+        curTime.textContent = fmtTime(tapped);
+      }
+    }, { passive: true });
+
+    scrub.oninput = () => {
+      const dur = getSeekDuration();
+      if (dur <= 0) return;
+      const target = Math.max(0, Math.min(dur, Number(scrub.value)));
+      curTime.textContent = fmtTime(target);
+      if (!isScrubbing) {
+        commitSeek(target);
+      }
+    };
+
+    function finishScrub() {
+      if (!isScrubbing) return;
+      isScrubbing = false;
+      commitSeek(Number(scrub.value));
+    }
+
+    scrub.addEventListener("change", () => {
+      isScrubbing = false;
+      commitSeek(Number(scrub.value));
+    });
+    scrub.addEventListener("pointerup", finishScrub);
+    scrub.addEventListener("pointercancel", finishScrub);
+    scrub.addEventListener("touchend", finishScrub, { passive: true });
+    scrub.addEventListener("touchcancel", finishScrub, { passive: true });
+
+    volumeSlider.oninput = () => {
+      const v = Number(volumeSlider.value);
+      if (v > 0) {
+        savedVolume = v;
+        isMuted = false;
+      } else {
+        isMuted = true;
+      }
+      syncVolumeUI();
+    };
+
+    function applyPendingSeekIfReady() {
+      if (pendingSeekTime === null) return;
+      const dur = getSeekDuration();
+      if (dur <= 0 || audio.readyState < 1) return;
+      const target = Math.max(0, Math.min(dur, pendingSeekTime));
+      if (Math.abs(audio.currentTime - target) > 0.75) {
+        try {
+          audio.currentTime = target;
+        } catch {}
+      }
+    }
+
+    audio.addEventListener("loadedmetadata", () => {
+      const dur = getSeekDuration();
+      if (dur > 0) {
+        scrub.max = dur;
+        durTime.textContent = fmtTime(dur);
+        applyPendingSeekIfReady();
+      }
+    });
+
+    audio.addEventListener("durationchange", () => {
+      const dur = getSeekDuration();
+      if (dur > 0) {
+        scrub.max = dur;
+        durTime.textContent = fmtTime(dur);
+      }
+    });
+
+    audio.addEventListener("canplay", applyPendingSeekIfReady);
+
+    audio.addEventListener("seeked", () => {
+      if (pendingSeekTime === null) return;
+      const dur = getSeekDuration();
+      if (audio.currentTime < 0.5 && pendingSeekTime > 1.5 && dur > 0) {
+        const retryTarget = Math.min(dur, pendingSeekTime);
+        pendingSeekTime = null;
+        try {
+          audio.currentTime = retryTarget;
+        } catch {}
+        return;
+      }
+      pendingSeekTime = null;
+    });
+
+    audio.addEventListener("timeupdate", () => {
+      const dur = getSeekDuration();
+      if (dur > 0) {
+        if (Number(scrub.max) !== dur) scrub.max = dur;
+        if (!isScrubbing) {
+          scrub.value = audio.currentTime;
+          curTime.textContent = fmtTime(audio.currentTime);
+        }
+      }
+    });
+
+    function resumePendingIfReady() {
+      if (pendingAutoPlaySeq && pendingAutoPlaySeq === playbackSeq && audio.paused && audio.src) {
+        triggerAudioPlay(playbackSeq);
+      }
+    }
+
+    audio.addEventListener("canplay", resumePendingIfReady);
+    audio.addEventListener("canplaythrough", resumePendingIfReady);
+    audio.addEventListener("loadeddata", resumePendingIfReady);
+    audio.addEventListener("waiting", () => {
+      if (pendingAutoPlaySeq === playbackSeq) {
+        armStallWatchdog(playbackSeq);
+      }
+    });
+    audio.addEventListener("stalled", () => {
+      if (pendingAutoPlaySeq === playbackSeq || !audio.paused) {
+        armStallWatchdog(playbackSeq);
+      }
+    });
+    audio.addEventListener("playing", () => {
+      pendingAutoPlaySeq = 0;
+      stallRetries = 0;
+      clearStallTimer();
+      setPlayingUI(true);
+    });
+
+    audio.addEventListener("play", () => {
+      pendingAutoPlaySeq = 0;
+      clearStallTimer();
+      setPlayingUI(true);
+    });
+
+    audio.addEventListener("pause", () => setPlayingUI(false));
+
+    audio.addEventListener("error", () => {
+      pendingAutoPlaySeq = 0;
+      setPlayingUI(false);
+      if (activeTrackIdx >= 0 && ALBUMS[activeAlbumIdx]) {
+        const album = ALBUMS[activeAlbumIdx];
+        const track = album && album.tracks[activeTrackIdx];
+        lastFallbackFile = track ? track.file : "";
+        lastFallbackFolder = album ? album.folder.replace(/\//g, "\\") : "";
+        if (usingBlob) {
+          lastFallbackKind = "blob";
+          fallbackMsg.textContent = t("fallbackBlob", lastFallbackFile);
+        } else {
+          lastFallbackKind = "folder";
+          fallbackMsg.textContent = t("fallbackFolder", lastFallbackFile, lastFallbackFolder);
+        }
+        fallbackBanner.classList.add("show");
+      }
+    });
+
+    audio.addEventListener("ended", () => {
+      const album = ALBUMS[activeAlbumIdx];
+      if (!album || !album.tracks.length) return;
+
+      if (repeatMode === "single") {
+        stopPlayerAtEnd();
+        return;
+      }
+
+      if (repeatMode === "repeat") {
+        audio.currentTime = 0;
+        audio.play().catch(() => setPlayingUI(false));
+        return;
+      }
+
+      if (randomPlayOn) {
+        selectTrack(activeAlbumIdx, pickRandomTrackIndex(album.tracks.length, activeTrackIdx), true);
+        return;
+      }
+
+      if (activeTrackIdx + 1 < album.tracks.length) {
+        selectTrack(activeAlbumIdx, activeTrackIdx + 1, true);
+        return;
+      }
+
+      const nextAlbumIdx = findNextPlayableAlbumIdx(activeAlbumIdx);
+      if (nextAlbumIdx >= 0) {
+        selectTrack(nextAlbumIdx, 0, true);
+        return;
+      }
+
+      const firstAlbumIdx = findFirstPlayableAlbumIdx();
+      if (firstAlbumIdx >= 0) {
+        selectTrack(firstAlbumIdx, 0, true);
+      } else {
+        stopPlayerAtEnd();
+      }
+    });
+
+    bindBrandAssets();
+    setPlayingUI(false);
+    openAlbum(0, false);
+    applyLanguage();
+    syncFloatingBoxState();
+  </script>
+</body>
+</html>

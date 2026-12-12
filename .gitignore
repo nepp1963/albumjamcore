@@ -1,0 +1,8 @@
+# Local backup folder
+backup/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+*~
